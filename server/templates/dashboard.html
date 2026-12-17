@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriScan AI · Plant Disease Detection</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%2315803d'/><path d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z' fill='none' stroke='white' stroke-width='2'/></svg>">
+<script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<style>
+/* =====================================================================
+   AgriScan AI · Console theme (v4)
+   Dark navy base, neon-green accent, grid background, glowing cards,
+   monospace telemetry labels, animated scan line.
+   ===================================================================== */
+:root{
+  --bg:#070d0b; --bg2:#0a1411;
+  --surface:rgba(16,28,23,.78); --surface2:rgba(22,38,31,.7); --surface-solid:#101c17;
+  --border:rgba(74,222,128,.14); --border-strong:rgba(74,222,128,.32);
+  --text:#e6f5ec; --muted:#7f9c8c;
+  --primary:#22c55e; --primary-2:#4ade80; --primary-soft:rgba(34,197,94,.14);
+  --healthy:#4ade80; --diseased:#f87171; --uncertain:#fbbf24; --info:#38bdf8;
+  --glow:0 0 0 1px rgba(74,222,128,.08), 0 0 28px rgba(34,197,94,.08);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --radius:16px;
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,"SFMono-Regular",monospace;
+  --side:#050a08;
+  --side-text:#8fb3a0; --side-active:#ecfdf3;
+  color-scheme:dark;
+}
+/* Light mode stays available for daytime use */
+[data-theme="light"]{
+  --bg:#eef4f0; --bg2:#e6eee9;
+  --surface:rgba(255,255,255,.92); --surface2:#f3f8f5; --surface-solid:#ffffff;
+  --border:#d6e3da; --border-strong:#b5cbbd;
+  --text:#0d1f16; --muted:#5b7568;
+  --primary:#15803d; --primary-2:#16a34a; --primary-soft:#e5f5ea;
+  --healthy:#15803d; --diseased:#dc2626; --uncertain:#b45309; --info:#1d4ed8;
+  --glow:none; --shadow:0 1px 2px rgba(13,31,22,.06), 0 8px 24px rgba(13,31,22,.06);
+  --side:#0b1f15; --side-text:#b9d3c2;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  color:var(--text); font-size:14px; -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(34,197,94,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(56,189,248,.06), transparent 60%),
+    linear-gradient(var(--bg),var(--bg2));
+  background-attachment:fixed;
+  min-height:100vh;
+}
+/* faint engineering grid for the console feel */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(74,222,128,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(74,222,128,.045) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at 60% 0%, #000 30%, transparent 75%);
+}
+[data-theme="light"] body::before{opacity:.35}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh;position:relative;z-index:1}
+
+/* ---------- Sidebar ---------- */
+.side{
+  background:linear-gradient(180deg,rgba(5,10,8,.96),rgba(7,14,11,.96));
+  color:var(--side-text); padding:20px 14px; display:flex; flex-direction:column; gap:4px;
+  position:sticky; top:0; height:100vh; border-right:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px}
+.brand .logo{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#04140a;
+  background:linear-gradient(140deg,#86efac,#22c55e 55%,#15803d);
+  box-shadow:0 0 0 1px rgba(134,239,172,.35), 0 0 24px rgba(34,197,94,.45);
+}
+.brand b{display:block;color:#f0fdf4;font-size:16.5px;letter-spacing:-.01em;font-weight:700}
+.brand span{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--primary-2);opacity:.85}
+.nav-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#4b6a59;padding:16px 12px 6px}
+.nav a{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;text-decoration:none;
+  font-weight:550;transition:background .15s,color .15s,box-shadow .15s;position:relative;color:var(--side-text);
+}
+.nav a:hover{background:rgba(74,222,128,.07);color:#f0fdf4}
+.nav a.active{
+  background:linear-gradient(90deg,rgba(34,197,94,.22),rgba(34,197,94,.04));
+  color:#f0fdf4; box-shadow:inset 0 0 0 1px rgba(74,222,128,.22);
+}
+.nav a.active svg{color:var(--primary-2);filter:drop-shadow(0 0 6px rgba(74,222,128,.55))}
+.nav a.active::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--primary-2);box-shadow:0 0 10px var(--primary-2)}
+.nav .badge{margin-left:auto;background:var(--primary-2);color:#04140a;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px}
+.side-foot{
+  margin-top:auto;padding:12px;border-radius:12px;background:rgba(74,222,128,.05);
+  border:1px solid var(--border);font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--muted);
+}
+.side-foot b{color:#d1fae5;font-weight:600}
+
+/* ---------- Topbar ---------- */
+.main{display:flex;flex-direction:column;min-width:0}
+.top{
+  display:flex;align-items:center;gap:14px;padding:14px 28px;position:sticky;top:0;z-index:20;
+  background:rgba(7,13,11,.72);backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] .top{background:rgba(255,255,255,.8)}
+.top>div{min-width:0}
+.top .crumb{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-2)}
+.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;font-weight:650;letter-spacing:-.015em}
+.top .spacer{flex:1}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;
+  border:1px solid var(--border);background:rgba(74,222,128,.05);font-family:var(--mono);font-size:11.5px;white-space:nowrap;color:var(--text);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--diseased);box-shadow:0 0 8px rgba(248,113,113,.6)}
+.dot.on{background:var(--healthy);box-shadow:0 0 0 3px rgba(74,222,128,.18),0 0 10px rgba(74,222,128,.7);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(74,222,128,.18),0 0 10px rgba(74,222,128,.7)}50%{box-shadow:0 0 0 6px rgba(74,222,128,.05),0 0 16px rgba(74,222,128,.9)}}
+.iconbtn{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:rgba(74,222,128,.05);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.iconbtn:hover{border-color:var(--border-strong);box-shadow:0 0 14px rgba(74,222,128,.2)}
+.menu-btn{display:none}
+.content{padding:24px 28px 44px;max-width:1500px;width:100%;margin:0 auto}
+.page{display:none;animation:fade .3s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Cards & grid ---------- */
+.grid{display:grid;gap:18px}
+.g-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-live{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid>*{min-width:0}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow),var(--glow);min-width:0;backdrop-filter:blur(8px);position:relative;
+}
+.card::before{ /* thin glowing top edge */
+  content:""; position:absolute; left:18px; right:18px; top:-1px; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(74,222,128,.55),transparent); opacity:.6; pointer-events:none;
+}
+[data-theme="light"] .card::before{display:none}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.card-h h3{font-size:14px;font-weight:650;letter-spacing:.01em}
+.card-h .sub{font-size:12px;color:var(--muted)}
+.card-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.kpi{display:flex;gap:14px;align-items:center}
+.kpi .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center}
+.kpi .v{font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:3px}
+.ic.g{background:rgba(74,222,128,.12);color:var(--healthy);box-shadow:inset 0 0 0 1px rgba(74,222,128,.2)}
+.ic.r{background:rgba(248,113,113,.1);color:var(--diseased);box-shadow:inset 0 0 0 1px rgba(248,113,113,.2)}
+.ic.a{background:rgba(251,191,36,.1);color:var(--uncertain);box-shadow:inset 0 0 0 1px rgba(251,191,36,.2)}
+.ic.b{background:rgba(56,189,248,.1);color:var(--info);box-shadow:inset 0 0 0 1px rgba(56,189,248,.2)}
+
+/* ---------- Buttons / inputs ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:10px;
+  border:1px solid var(--border-strong);background:rgba(74,222,128,.05);cursor:pointer;font-weight:600;font-size:13px;
+  white-space:nowrap;text-decoration:none;transition:all .15s;
+}
+.btn:hover{border-color:var(--primary-2);color:var(--primary-2);box-shadow:0 0 16px rgba(74,222,128,.18)}
+.btn.primary{background:linear-gradient(180deg,#34d670,#16a34a);border-color:transparent;color:#04140a;box-shadow:0 0 18px rgba(34,197,94,.35)}
+.btn.primary:hover{color:#04140a;filter:brightness(1.08)}
+.btn.danger:hover{border-color:var(--diseased);color:var(--diseased);box-shadow:0 0 16px rgba(248,113,113,.2)}
+.btn.lg{padding:13px 18px;font-size:14.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn input[type=file]{display:none}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.input,select{
+  padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(3,8,6,.5);outline:none;min-width:0;
+}
+[data-theme="light"] .input,[data-theme="light"] select{background:#fff}
+select option{background:var(--surface-solid);color:var(--text)}
+.input:focus,select:focus{border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(74,222,128,.18)}
+.searchbox{position:relative}
+.searchbox svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.searchbox .input{padding-left:36px;width:100%}
+
+/* ---------- Live scan ---------- */
+.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px}
+.photo{
+  position:relative;aspect-ratio:4/3;border-radius:12px;background:rgba(0,0,0,.35);
+  border:1px solid var(--border-strong);overflow:hidden;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);text-align:center;font-size:13px;padding:0;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.4);
+}
+.photo::before{ /* viewfinder corners */
+  content:""; position:absolute; inset:10px; pointer-events:none; z-index:2;
+  background:
+    linear-gradient(var(--primary-2),var(--primary-2)) top left/18px 2px no-repeat,
+    linear-gradient(var(--primary-2),var(--primary-2)) top left/2px 18px no-repeat,
+    linear-gradient(var(--primary-2),var(--primary-2)) top right/18px 2px no-repeat,
+    linear-gradient(var(--primary-2),var(--primary-2)) top right/2px 18px no-repeat,
+    linear-gradient(var(--primary-2),var(--primary-2)) bottom left/18px 2px no-repeat,
+    linear-gradient(var(--primary-2),var(--primary-2)) bottom left/2px 18px no-repeat,
+    linear-gradient(var(--primary-2),var(--primary-2)) bottom right/18px 2px no-repeat,
+    linear-gradient(var(--primary-2),var(--primary-2)) bottom right/2px 18px no-repeat;
+  opacity:.75;
+}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .empty{padding:20px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:6px;text-transform:uppercase}
+.tag.healthy{background:rgba(74,222,128,.12);color:var(--healthy);box-shadow:inset 0 0 0 1px rgba(74,222,128,.3)}
+.tag.diseased{background:rgba(248,113,113,.1);color:var(--diseased);box-shadow:inset 0 0 0 1px rgba(248,113,113,.3)}
+.tag.uncertain{background:rgba(251,191,36,.12);color:var(--uncertain);box-shadow:inset 0 0 0 1px rgba(251,191,36,.3)}
+.tag.neutral{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.diag-plant{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:12px}
+.diag-name{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:4px 0 14px;
+  background:linear-gradient(90deg,#f0fdf4,#86efac);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] .diag-name{background:none;color:var(--text)}
+.bar{height:8px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;border:1px solid var(--border)}
+.bar>div{height:100%;width:0;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px currentColor}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.muted{color:var(--muted)} .small{font-size:12px}
+.top3 .item{margin-top:10px;font-size:12.5px}
+.top3 .bar{height:5px}
+.hint{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);color:var(--uncertain);font-size:12.5px;line-height:1.5}
+.infobox{margin-top:16px;padding:14px;border-radius:12px;background:rgba(74,222,128,.04);border:1px solid var(--border)}
+.infobox h4{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--primary-2);margin-bottom:8px}
+.infobox ul{padding-left:18px;line-height:1.6}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%{box-shadow:0 0 0 3px rgba(74,222,128,.55),0 0 30px rgba(74,222,128,.35)}100%{box-shadow:var(--shadow),var(--glow)}}
+.controls{display:grid;gap:12px}
+.device-line{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(74,222,128,.04);border:1px solid var(--border)}
+.recent{display:grid;gap:8px}
+.recent .r-item{min-width:0;display:flex;align-items:center;gap:12px;padding:8px;border-radius:11px;cursor:pointer;transition:background .15s}
+.recent .r-item:hover{background:rgba(74,222,128,.07)}
+.recent img{width:46px;height:46px;border-radius:9px;object-fit:cover;flex-shrink:0;border:1px solid var(--border)}
+.recent .t{flex:1;min-width:0}
+.recent .t b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .t span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* ---------- Tables ---------- */
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.tablewrap{overflow:auto;border:1px solid var(--border);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;padding:11px 14px;background:rgba(74,222,128,.05);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:rgba(74,222,128,.06)}
+tbody tr:last-child td{border-bottom:none}
+td img{width:48px;height:36px;object-fit:cover;border-radius:7px;display:block;border:1px solid var(--border)}
+.pager{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.empty-state{padding:40px 20px;text-align:center;color:var(--muted)}
+
+/* ---------- Charts ---------- */
+.chart{position:relative;height:280px}
+.chart.sm{height:240px}
+
+/* ---------- Library ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 13px;border-radius:99px;border:1px solid var(--border);background:rgba(74,222,128,.04);cursor:pointer;font-size:12.5px;font-weight:600}
+.chip.active{background:linear-gradient(180deg,#34d670,#16a34a);border-color:transparent;color:#04140a;box-shadow:0 0 14px rgba(34,197,94,.3)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lib .card{display:flex;flex-direction:column;gap:10px}
+.lib h4{font-size:15.5px;font-weight:650}
+.lib p{font-size:13px;line-height:1.55;color:var(--muted)}
+.lib details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--primary-2);list-style:none}
+.lib details summary::-webkit-details-marker{display:none}
+.lib details ul{padding-left:18px;font-size:13px;line-height:1.6;margin-top:6px}
+.sev{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.05em}
+.sev.High{background:rgba(248,113,113,.12);color:var(--diseased)} .sev.Medium{background:rgba(251,191,36,.12);color:var(--uncertain)} .sev.Low{background:rgba(56,189,248,.12);color:var(--info)}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(2,6,4,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.open{display:flex}
+.modal .box{background:var(--surface-solid);border:1px solid var(--border-strong);border-radius:18px;max-width:980px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(34,197,94,.12)}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface-solid);z-index:1}
+.modal .mb{padding:20px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--surface-solid);color:var(--text);border:1px solid var(--border-strong);padding:12px 16px;border-radius:12px;font-size:13px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:60;max-width:360px;box-shadow:0 0 24px rgba(34,197,94,.2)}
+.toast.show{opacity:1;transform:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted);font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+code{background:rgba(74,222,128,.07);border:1px solid var(--border);padding:2px 6px;border-radius:6px;font-family:var(--mono);font-size:12px;color:var(--primary-2)}
+
+/* ---------- Heatmap toggle, feedback, switches ---------- */
+.seg{position:absolute;top:12px;left:12px;z-index:3;display:flex;background:rgba(3,8,6,.75);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:#cfe9da;font-size:12px;font-weight:600;padding:6px 10px;border-radius:7px;cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#34d670,#16a34a);color:#04140a}
+.legend{position:absolute;bottom:12px;left:12px;right:12px;z-index:3;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;color:#e6f5ec;background:rgba(3,8,6,.7);border:1px solid var(--border);padding:7px 10px;border-radius:9px}
+.legend i{flex:1;height:6px;border-radius:9px;background:linear-gradient(90deg,#0000ff,#00ffff,#ffff00,#ff0000)}
+.photo .loading{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(3,8,6,.5);color:#d1fae5;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.photo .loading::after{ /* animated scan line */
+  content:""; position:absolute; left:0; right:0; height:2px; top:0;
+  background:linear-gradient(90deg,transparent,var(--primary-2),transparent);
+  box-shadow:0 0 18px var(--primary-2); animation:scanline 1.6s ease-in-out infinite;
+}
+@keyframes scanline{0%{top:0}50%{top:calc(100% - 2px)}100%{top:0}}
+.fb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:10px;border:1px dashed var(--border-strong);font-size:13px}
+.fb>span{margin-right:auto;color:var(--muted)}
+.fb.done.ok{border-style:solid;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.07)}
+.fb.done.bad{border-style:solid;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.06)}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.link{border:0;background:none;color:var(--primary-2);font-weight:600;cursor:pointer;font-size:12.5px;margin-left:auto}
+.minichips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.minichips span{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;background:rgba(74,222,128,.06);border:1px solid var(--border);color:var(--muted)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.switch:last-child{border-bottom:0}
+.switch b{display:block;font-size:13.5px}.switch small{color:var(--muted);font-size:12px;line-height:1.5;display:block;margin-top:2px}
+.tg{position:relative;width:42px;height:24px;flex-shrink:0}
+.tg input{opacity:0;width:0;height:0}
+.tg span{position:absolute;inset:0;border-radius:99px;background:rgba(127,156,140,.25);cursor:pointer;transition:.2s}
+.tg span::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.tg input:checked+span{background:var(--primary);box-shadow:0 0 12px rgba(34,197,94,.5)}
+.tg input:checked+span::before{transform:translateX(18px)}
+.steps{margin:6px 0 0 18px;line-height:1.75;font-size:12.5px;color:var(--muted)}
+.bigstat{font-family:var(--mono);font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--primary-2);text-shadow:0 0 22px rgba(74,222,128,.35)}
+.checks{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+.checks label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.status-line{font-size:12.5px;margin-top:10px;min-height:18px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){.g-live{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters .searchbox{grid-column:1/-1}}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .25s}
+  .side.open{transform:none}
+  .menu-btn{display:grid}
+  .g-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-2,.g-3,.scan{grid-template-columns:minmax(0,1fr)}
+  .content{padding:16px}
+  .top{padding:12px 16px}
+  .top .hide-sm{display:none}
+}
+@media (max-width:560px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .v{font-size:22px}.diag-name{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V7M17 16v-3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4h6v2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo"><svg class="i" style="width:22px;height:22px"><use href="#i-leaf"/></svg></div>
+      <div><b>AgriScan AI</b><span>Plant Disease Detection</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Monitor</div>
+      <a href="#/live" data-page="live"><svg class="i"><use href="#i-live"/></svg>Live Monitor<span class="badge" id="navToday" style="display:none">0</span></a>
+      <a href="#/history" data-page="history"><svg class="i"><use href="#i-clock"/></svg>Scan History</a>
+      <a href="#/analytics" data-page="analytics"><svg class="i"><use href="#i-chart"/></svg>Analytics</a>
+      <div class="nav-label">Knowledge</div>
+      <a href="#/library" data-page="library"><svg class="i"><use href="#i-book"/></svg>Disease Library</a>
+      <a href="#/reports" data-page="reports"><svg class="i"><use href="#i-file"/></svg>Reports</a>
+      <div class="nav-label">System</div>
+      <a href="#/devices" data-page="devices"><svg class="i"><use href="#i-cpu"/></svg>Devices &amp; Settings</a>
+    </nav>
+    <div class="side-foot" id="sideModel">Loading model info…</div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="top">
+      <button class="iconbtn menu-btn" id="menuBtn" aria-label="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div>
+        <div class="crumb">AgriScan AI</div>
+        <h1 id="pageTitle">Live Monitor</h1>
+      </div>
+      <div class="spacer"></div>
+      <span class="pill hide-sm"><span class="dot" id="serverDot"></span><span id="serverTxt">Connecting…</span></span>
+      <span class="pill"><span class="dot" id="camDot"></span><span id="camTxt">Camera offline</span></span>
+      <span class="pill hide-sm" id="clock">--:--</span>
+      <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg class="i"><use href="#i-moon"/></svg></button>
+    </header>
+
+    <main class="content">
+      <!-- =============== LIVE =============== -->
+      <section class="page" id="page-live">
+        <div class="grid g-kpi">
+          <div class="card kpi"><div class="ic b"><svg class="i"><use href="#i-scan"/></svg></div><div><div class="v" id="kTotal">0</div><div class="l">Total scans</div></div></div>
+          <div class="card kpi"><div class="ic g"><svg class="i"><use href="#i-check"/></svg></div><div><div class="v" id="kHealthy">0</div><div class="l">Healthy · <span id="kHealthyPct">0%</span></div></div></div>
+          <div class="card kpi"><div class="ic r"><svg class="i"><use href="#i-alert"/></svg></div><div><div class="v" id="kDiseased">0</div><div class="l">Diseased</div></div></div>
+          <div class="card kpi"><div class="ic a"><svg class="i"><use href="#i-clock"/></svg></div><div><div class="v" id="kToday">0</div><div class="l">Scans today</div></div></div>
+        </div>
+
+        <div class="grid g-live mt20">
+          <div class="card" id="latestCard">
+            <div class="card-h"><h3>Latest diagnosis</h3><span class="sub" id="latestWhen"></span>
+              <div class="r"><a class="btn" id="latestPdf" style="display:none"><svg class="i"><use href="#i-download"/></svg>PDF</a></div></div>
+            <div class="scan">
+              <div class="photo" id="latestImg"><div class="empty"><svg class="i" style="width:34px;height:34px;opacity:.5"><use href="#i-camera"/></svg><br><br>No scan yet.<br>Press <b>Capture Now</b> or upload a photo.</div></div>
+              <div>
+                <span class="tag neutral" id="latestTag">Waiting</span>
+                <div class="diag-plant" id="latestPlant">—</div>
+                <div class="diag-name" id="latestDisease">Waiting for first scan</div>
+                <div class="row small"><span class="muted">Confidence</span><b id="latestConf">0%</b></div>
+                <div class="bar mt8"><div id="latestBar"></div></div>
+                <div class="minichips" id="latestChips"></div>
+                <div class="top3" id="top3"></div>
+                <div id="latestFb"></div>
+                <div class="hint" id="latestHint" style="display:none">Low confidence. Place a single leaf on a plain background in good light, then capture again.</div>
+              </div>
+            </div>
+            <div class="infobox" id="latestInfo" style="display:none"></div>
+          </div>
+
+          <div class="grid" style="align-content:start">
+            <div class="card">
+              <div class="card-h"><h3>Capture controls</h3></div>
+              <div class="controls">
+                <div class="field"><label for="cropSel">Field crop</label>
+                  <select id="cropSel"><option value="">Auto-detect (all crops)</option></select>
+                  <span class="small muted">Select the crop being scanned for higher accuracy</span></div>
+                <button class="btn primary lg" id="captureBtn"><svg class="i"><use href="#i-camera"/></svg>Capture Now</button>
+                <div class="field"><label for="interval">Auto-capture</label>
+                  <select id="interval">
+                    <option value="0">Off (manual only)</option><option value="10">Every 10 seconds</option>
+                    <option value="30">Every 30 seconds</option><option value="60">Every minute</option>
+                    <option value="300">Every 5 minutes</option><option value="900">Every 15 minutes</option>
+                    <option value="3600">Every hour</option>
+                  </select></div>
+                <label class="btn"><svg class="i"><use href="#i-upload"/></svg>Upload a photo to analyze<input type="file" id="fileInput" accept="image/*"></label>
+                <div class="device-line"><svg class="i"><use href="#i-wifi"/></svg><div style="flex:1;min-width:0"><b id="devName">No camera connected</b><div class="small muted" id="devMeta">Waiting for ESP32-CAM…</div></div><span class="dot" id="devDot"></span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h3>Recent scans</h3><div class="r"><a class="btn" href="#/history">View all</a></div></div>
+              <div class="recent" id="recentList"><div class="empty-state small">No scans yet</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== HISTORY =============== -->
+      <section class="page" id="page-history">
+        <div class="card">
+          <div class="filters">
+            <div class="field searchbox"><label>Search</label><div style="position:relative"><svg class="i"><use href="#i-search"/></svg><input class="input" id="fQ" placeholder="Crop, disease or device…"></div></div>
+            <div class="field"><label>Crop</label><select id="fCrop"><option value="">All crops</option></select></div>
+            <div class="field"><label>Status</label><select id="fStatus"><option value="">All</option><option value="healthy">Healthy</option><option value="diseased">Diseased</option><option value="uncertain">Uncertain</option></select></div>
+            <div class="field"><label>Verified</label><select id="fFb"><option value="">All</option><option value="correct">Marked correct</option><option value="wrong">Marked wrong</option><option value="none">Not verified</option></select></div>
+            <div class="field"><label>From</label><input class="input" type="date" id="fFrom"></div>
+            <div class="field"><label>To</label><input class="input" type="date" id="fTo"></div>
+            <div class="row" style="gap:8px"><button class="btn" id="fReset">Reset</button><a class="btn primary" id="fPdf"><svg class="i"><use href="#i-download"/></svg>PDF</a></div>
+          </div>
+        </div>
+        <div class="card mt16">
+          <div class="card-h"><h3>Scans</h3><span class="sub" id="hCount"></span><div class="r"><button class="btn danger" id="clearBtn"><svg class="i"><use href="#i-trash"/></svg>Clear all</button></div></div>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Photo</th><th>Date &amp; time</th><th>Crop</th><th>Diagnosis</th><th>Confidence</th><th>Status</th><th>Verified</th><th>Device</th></tr></thead>
+            <tbody id="hBody"></tbody></table></div>
+          <div class="pager"><span class="small muted" id="hPageInfo"></span>
+            <div class="row" style="gap:8px"><button class="btn" id="hPrev">← Previous</button><button class="btn" id="hNext">Next →</button></div></div>
+        </div>
+      </section>
+
+      <!-- =============== ANALYTICS =============== -->
+      <section class="page" id="page-analytics">
+        <div class="grid g-kpi">
+          <div class="card kpi"><div class="ic b"><svg class="i"><use href="#i-scan"/></svg></div><div><div class="v" id="aTotal">0</div><div class="l">Total scans</div></div></div>
+          <div class="card kpi"><div class="ic r"><svg class="i"><use href="#i-alert"/></svg></div><div><div class="v" id="aRate">0%</div><div class="l">Disease rate</div></div></div>
+          <div class="card kpi"><div class="ic g"><svg class="i"><use href="#i-check"/></svg></div><div><div class="v" id="aConf">0%</div><div class="l">Avg. confidence</div></div></div>
+          <div class="card kpi"><div class="ic a"><svg class="i"><use href="#i-live"/></svg></div><div><div class="v" id="aMs">0</div><div class="l">Avg. AI time (ms)</div></div></div>
+        </div>
+        <div class="grid g-3 mt20">
+          <div class="card"><div class="card-h"><h3>Field validation</h3><span class="sub">User-verified accuracy</span></div>
+            <div class="bigstat" id="fvAcc">—</div>
+            <div class="small muted mt8" id="fvText">No scans verified yet. Use ✓ / ✗ under each result.</div></div>
+          <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Why this matters</h3></div>
+            <p class="small" style="line-height:1.7">Validation accuracy comes from dataset photos. <b>Field validation</b> measures accuracy on
+            <b>your own camera photos</b>, confirmed by a person. Wrong results become new training data: export them from
+            <a href="#/reports" style="color:var(--primary);font-weight:600">Reports</a> and retrain the model in Colab.</p>
+            <div class="row mt12" style="justify-content:flex-start;gap:10px"><a class="btn" href="/api/feedback/export.zip"><svg class="i"><use href="#i-download"/></svg>Export training data</a>
+            <a class="btn" href="#/history" onclick="setTimeout(()=>{$('fFb').value='wrong';S.hPage=1;loadHistory();},50)">View wrong results</a></div></div>
+        </div>
+        <div class="card mt20"><div class="card-h"><h3>Scans over the last 14 days</h3></div><div class="chart"><canvas id="cTrend"></canvas></div></div>
+        <div class="grid g-3 mt20">
+          <div class="card"><div class="card-h"><h3>Health status</h3></div><div class="chart sm"><canvas id="cStatus"></canvas></div></div>
+          <div class="card" style="grid-column:span 2"><div class="card-h"><h3>Scans by crop</h3></div><div class="chart sm"><canvas id="cCrop"></canvas></div></div>
+        </div>
+        <div class="card mt20"><div class="card-h"><h3>Most detected diseases</h3></div><div class="chart"><canvas id="cTop"></canvas></div></div>
+      </section>
+
+      <!-- =============== LIBRARY =============== -->
+      <section class="page" id="page-library">
+        <div class="card">
+          <div class="row" style="flex-wrap:wrap;gap:14px">
+            <div class="searchbox" style="flex:1;min-width:220px"><svg class="i"><use href="#i-search"/></svg><input class="input" id="libQ" placeholder="Search diseases, symptoms, treatment…"></div>
+            <span class="small muted" id="libCount"></span>
+          </div>
+          <div class="chips mt12" id="libChips"></div>
+        </div>
+        <div class="lib mt16" id="libGrid"></div>
+        <p class="small muted mt16" id="libNote"></p>
+      </section>
+
+      <!-- =============== REPORTS =============== -->
+      <section class="page" id="page-reports">
+        <div class="grid g-2">
+          <div class="card">
+            <div class="card-h"><h3>Generate PDF report</h3><span class="sub">Summary, crop breakdown and scan table</span></div>
+            <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+              <div class="field"><label>From</label><input class="input" type="date" id="rFrom"></div>
+              <div class="field"><label>To</label><input class="input" type="date" id="rTo"></div>
+              <div class="field"><label>Crop</label><select id="rCrop"><option value="">All crops</option></select></div>
+              <div class="field"><label>Status</label><select id="rStatus"><option value="">All</option><option value="healthy">Healthy</option><option value="diseased">Diseased</option><option value="uncertain">Uncertain</option></select></div>
+            </div>
+            <div class="row mt16" style="justify-content:flex-start;gap:10px;flex-wrap:wrap">
+              <button class="btn" data-range="today">Today</button><button class="btn" data-range="7">Last 7 days</button><button class="btn" data-range="30">Last 30 days</button><button class="btn" data-range="all">All time</button>
+            </div>
+            <a class="btn primary lg mt20" id="rDownload" style="width:100%"><svg class="i"><use href="#i-download"/></svg>Download PDF report</a>
+            <p class="small muted mt12">Tip: open any scan in History to download a single-diagnosis report with treatment advice.</p>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Training data export</h3><span class="sub">Your verified photos as a dataset</span></div>
+            <p class="small" style="line-height:1.7">Downloads every scan you marked ✓ or ✗ as a ZIP with one folder per disease class
+              (corrected labels used for wrong results) plus a <code>labels.csv</code>. Upload it in the Colab notebook's
+              <b>“Apni photos”</b> step to teach the model what your ESP32-CAM sees.</p>
+            <div class="kv mt12" id="exportKv"></div>
+            <a class="btn primary mt16" href="/api/feedback/export.zip" style="width:100%"><svg class="i"><use href="#i-download"/></svg>Download training data (.zip)</a>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>AI model</h3><span class="sub">Details for your project report</span></div>
+            <div class="kv" id="modelKv"></div>
+            <div class="mt16 small muted">Supported crops</div>
+            <div class="chips mt8" id="modelCrops"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== DEVICES =============== -->
+      <section class="page" id="page-devices">
+        <div class="card">
+          <div class="card-h"><h3>Connected cameras</h3><span class="sub">ESP32-CAM devices report every 1–2 seconds</span></div>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Device</th><th>Status</th><th>Signal</th><th>IP address</th><th>Last seen</th><th></th></tr></thead>
+            <tbody id="devBody"></tbody></table></div>
+        </div>
+        <div class="grid g-2 mt20">
+          <div class="card">
+            <div class="card-h"><h3>AI settings</h3><span class="sub">Saved on the server</span></div>
+            <div class="switch"><div><b>Field crop</b><small>Limit predictions to one crop. Photos that don't look like this crop are marked uncertain.</small></div>
+              <select id="setCrop" style="max-width:190px"><option value="">Auto-detect</option></select></div>
+            <div class="switch"><div><b>Auto leaf crop</b><small>Finds the leaf in the photo and gives only that part to the AI, so a small leaf still fills the AI's view.</small></div>
+              <label class="tg"><input type="checkbox" id="setAutoCrop"><span></span></label></div>
+            <div class="switch"><div><b>Test-time augmentation (TTA)</b><small>Checks every photo 4 ways (original, flipped ×2, zoomed) and averages. More stable results, ~3× AI time.</small></div>
+              <label class="tg"><input type="checkbox" id="setTta"><span></span></label></div>
+            <div class="switch"><div><b>AI focus heatmaps (Grad-CAM)</b><small>Shows which part of the leaf the AI looked at.</small></div>
+              <span class="tag" id="setCam">—</span></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Telegram alerts</h3><span class="sub" id="tgBadge"></span></div>
+            <div class="switch" style="padding-top:0"><div><b>Send alerts to Telegram</b><small>Photo, diagnosis and treatment tips on your phone.</small></div>
+              <label class="tg"><input type="checkbox" id="tgEnabled"><span></span></label></div>
+            <div class="grid mt12" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+              <div class="field" style="grid-column:1/-1"><label>Bot token</label><input class="input" id="tgToken" type="password" autocomplete="off" placeholder="123456789:ABC…"></div>
+              <div class="field"><label>Chat ID</label><div class="row" style="gap:6px"><input class="input" id="tgChat" style="flex:1" placeholder="e.g. 123456789"><button class="btn sm" id="tgDetect">Detect</button></div></div>
+              <div class="field"><label>Cooldown (minutes)</label><input class="input" id="tgCool" type="number" min="0" max="1440"></div>
+              <div class="field" style="grid-column:1/-1"><label>Dashboard link in message (optional)</label><input class="input" id="tgUrl" placeholder="https://…"></div>
+            </div>
+            <div class="checks mt12"><label><input type="checkbox" id="tgDis"> Diseased</label><label><input type="checkbox" id="tgUnc"> Uncertain</label><label><input type="checkbox" id="tgHea"> Healthy</label></div>
+            <div class="row mt16" style="justify-content:flex-start;gap:8px"><button class="btn primary" id="tgSave">Save</button><button class="btn" id="tgTest">Send test message</button></div>
+            <div class="status-line" id="tgStatus"></div>
+            <details class="mt8"><summary class="small" style="cursor:pointer;color:var(--primary);font-weight:600">How to create a Telegram bot (2 minutes)</summary>
+              <ol class="steps"><li>Open Telegram, search <b>@BotFather</b>, send <code>/newbot</code>, choose a name and username.</li>
+              <li>Copy the <b>token</b> BotFather gives you and paste it above.</li>
+              <li>Open your new bot in Telegram and send it any message (e.g. “hi”).</li>
+              <li>Press <b>Detect</b> to fill the Chat ID, then <b>Save</b> and <b>Send test message</b>.</li></ol></details>
+          </div>
+        </div>
+        <div class="grid g-2 mt20">
+          <div class="card">
+            <div class="card-h"><h3>Server settings</h3></div>
+            <div class="kv" id="srvKv"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Connect an ESP32-CAM</h3></div>
+            <p class="small" style="line-height:1.7">Set these values in <code>esp32cam_firmware.ino</code> and upload:</p>
+            <div class="kv mt12"><span>SERVER_URL</span><code id="srvUrl"></code><span>DEVICE_API_KEY</span><span id="srvKey"></span></div>
+            <p class="small muted mt12" style="line-height:1.6">Camera and laptop must be on the same WiFi for a local server. For a cloud server the camera only needs internet access.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- =============== SCAN DETAIL MODAL =============== -->
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="mh"><b id="mTitle">Scan</b><span class="tag" id="mTag"></span><div style="flex:1"></div>
+      <a class="btn" id="mPdf"><svg class="i"><use href="#i-download"/></svg>PDF report</a>
+      <button class="btn danger" id="mDelete"><svg class="i"><use href="#i-trash"/></svg></button>
+      <button class="iconbtn" id="mClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="mb" id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== helpers =====================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = x => (x * 100).toFixed(1) + "%";
+const COLORS = {healthy:"#16a34a", diseased:"#dc2626", uncertain:"#d97706"};
+const api = (url, opt) => fetch(url, opt).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; });
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2800); }
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const S = { stats:null, devices:[], model:null, library:null, hPage:1, hTotal:0, charts:{}, scans:{}, latestId:null, modalId:null, classes:null, adminPw:null, settings:null };
+function fmtTime(ts){ const d = new Date(ts.replace(" ", "T")); return isNaN(d) ? ts : d.toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"}); }
+
+// ===================== theme =====================
+function applyTheme(t){ document.documentElement.dataset.theme = t; store.set("theme", t); restyleCharts(); }
+$("themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+document.documentElement.dataset.theme = store.get("theme") || "dark";
+
+// ===================== router =====================
+const TITLES = {live:"Live Monitor", history:"Scan History", analytics:"Analytics", library:"Disease Library", reports:"Reports", devices:"Devices & Settings"};
+function route(){
+  const page = (location.hash.replace("#/", "") || "live").split("?")[0];
+  const p = TITLES[page] ? page : "live";
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("active", s.id === "page-" + p));
+  document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("active", a.dataset.page === p));
+  $("pageTitle").textContent = TITLES[p];
+  $("side").classList.remove("open");
+  if (p === "history") loadHistory();
+  if (p === "analytics") renderAnalytics();
+  if (p === "library") loadLibrary();
+  if (p === "devices") renderDevicesPage();
+}
+window.addEventListener("hashchange", route);
+$("menuBtn").onclick = () => $("side").classList.toggle("open");
+setInterval(() => $("clock").textContent = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}), 1000);
+
+// ===================== photo / AI focus toggle =====================
+function photoBlock(r, mode){
+  const heat = mode === "heat" && r.heatmap_url;
+  let h = `<img src="${esc(heat ? r.heatmap_url : r.image_url)}" alt="Scan photo" onload="this.parentElement.querySelector('.loading')?.remove()">`;
+  if (r.heatmap_url) h += `<div class="seg"><button data-seg="photo" data-id="${r.id}" class="${heat ? "" : "on"}">Photo</button><button data-seg="heat" data-id="${r.id}" class="${heat ? "on" : ""}">AI focus</button></div>`;
+  if (heat) h += `<div class="loading">Computing AI focus…</div><div class="legend"><span>Low</span><i></i><span>High attention</span></div>`;
+  return h;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-seg]"); if (!b) return;
+  const r = S.scans[b.dataset.id]; if (!r) return;
+  b.closest(".photo").innerHTML = photoBlock(r, b.dataset.seg);
+});
+
+// ===================== feedback =====================
+function fbBlock(r){
+  if (r.feedback === "correct") return `<div class="fb done ok">✓ Verified correct<button class="link" data-fb-clear="${r.id}">Undo</button></div>`;
+  if (r.feedback === "wrong") return `<div class="fb done bad"><span style="color:inherit;margin:0">✗ Corrected to <b>${esc(r.corrected_display)}</b></span><button class="link" data-fb-clear="${r.id}">Undo</button></div>`;
+  return `<div class="fb"><span>Is this result correct?</span><button class="btn sm" data-fb-ok="${r.id}">✓ Yes</button><button class="btn sm" data-fb-wrong="${r.id}">✗ No</button></div>`;
+}
+async function sendFeedback(id, body){
+  try { const res = await api(`/api/scan/${id}/feedback`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+        toast(body.verdict === "correct" ? "Thanks! Marked as correct" : body.verdict === "wrong" ? "Correction saved: the AI will learn from it" : "Feedback removed");
+        return res.scan; } catch(e) { toast(e.message); }
+}
+async function loadClasses(){ if (!S.classes) S.classes = await api("/api/classes"); return S.classes; }
+function classOptions(selected){
+  const groups = {};
+  S.classes.classes.forEach(c => (groups[c.plant] = groups[c.plant] || []).push(c));
+  return `<option value="">— select the correct result —</option>` +
+    Object.entries(groups).map(([p, list]) => `<optgroup label="${esc(p)}">${list.map(c => `<option value="${esc(c.label)}" ${c.label === selected ? "selected" : ""}>${esc(p)} – ${esc(c.disease)}</option>`).join("")}</optgroup>`).join("") +
+    `<optgroup label="Other"><option value="${S.classes.unknown_label}" ${selected === S.classes.unknown_label ? "selected" : ""}>Not a supported plant / not a leaf</option></optgroup>`;
+}
+document.addEventListener("click", async e => {
+  const ok = e.target.closest("[data-fb-ok]"), wrong = e.target.closest("[data-fb-wrong]"), clr = e.target.closest("[data-fb-clear]");
+  if (ok) await sendFeedback(ok.dataset.fbOk, {verdict:"correct"});
+  if (clr) await sendFeedback(clr.dataset.fbClear, {verdict:"clear"});
+  if (wrong) openScan(wrong.dataset.fbWrong, true);
+});
+function scanUpdated(r){
+  S.scans[r.id] = r;
+  if (S.latestId === r.id) { $("latestFb").innerHTML = fbBlock(r); }
+  if (S.modalId === r.id && $("modal").classList.contains("open")) openScan(r.id);
+  if ($("page-history").classList.contains("active")) loadHistory();
+}
+
+// ===================== live page =====================
+function renderLatest(r){
+  S.scans[r.id] = r; S.latestId = r.id;
+  $("latestImg").innerHTML = photoBlock(r, "photo");
+  const tag = $("latestTag"); tag.className = "tag " + r.status; tag.textContent = r.status;
+  $("latestPlant").textContent = r.plant;
+  $("latestDisease").textContent = r.disease;
+  $("latestConf").textContent = pct(r.confidence);
+  $("latestBar").style.width = (r.confidence * 100) + "%";
+  $("latestBar").style.background = COLORS[r.status];
+  $("latestWhen").textContent = `${fmtTime(r.timestamp)} · ${r.device_id} · ${r.inference_ms} ms`;
+  $("top3").innerHTML = `<div class="small muted mt16">Top predictions</div>` + r.top3.map(t => `
+    <div class="item"><div class="row"><span>${esc(t.plant)} – ${esc(t.disease)}</span><span class="muted">${pct(t.confidence)}</span></div>
+    <div class="bar mt8"><div style="width:${t.confidence*100}%;background:${t.healthy?COLORS.healthy:COLORS.diseased}"></div></div></div>`).join("");
+  $("latestHint").style.display = r.uncertain ? "block" : "none";
+  $("latestHint").textContent = (r.crop_filter && r.crop_match != null && r.crop_match < 0.15)
+    ? `This photo doesn't look like ${r.crop_filter}. Check the selected field crop or retake the photo.`
+    : "Low confidence. Place a single leaf on a plain background in good light, then capture again.";
+  const chips = [];
+  if (r.crop_filter) chips.push(`Crop: ${esc(r.crop_filter)}`);
+  if (r.leaf_box) chips.push("Leaf auto-cropped");
+  if (r.tta) chips.push("TTA ×4");
+  $("latestChips").innerHTML = chips.map(c => `<span>${c}</span>`).join("");
+  $("latestFb").innerHTML = fbBlock(r);
+  $("latestPdf").style.display = "inline-flex"; $("latestPdf").href = `/api/scan/${r.id}/report.pdf`;
+  const info = r.info;
+  if (info && !r.uncertain) {
+    $("latestInfo").style.display = "block";
+    $("latestInfo").innerHTML = r.healthy
+      ? `<h4>Recommendation</h4><ul>${info.prevention.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+      : `<div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:10px"><span class="sev ${esc(info.severity)}">${esc(info.severity)} severity</span><span class="tag neutral">${esc(info.type)}</span></div>
+         <h4>Symptoms</h4><p class="small" style="line-height:1.6">${esc(info.symptoms)}</p>
+         <h4 class="mt12">What to do now</h4><ul class="small">${info.treatment.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+         <div class="mt12"><a href="#" class="small" style="color:var(--primary);font-weight:600" data-open="${r.id}">Full details & prevention →</a></div>`;
+  } else { $("latestInfo").style.display = "none"; }
+  const c = $("latestCard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+}
+function recentItem(r){
+  return `<div class="r-item" data-open="${r.id}"><img src="${esc(r.image_url)}" alt="" loading="lazy">
+    <div class="t"><b>${esc(r.plant)} – ${esc(r.disease)}</b><span>${fmtTime(r.timestamp)} · ${pct(r.confidence)}</span></div>
+    <span class="tag ${r.status}">${r.status}</span></div>`;
+}
+async function loadRecent(){
+  const h = await api("/api/history?page_size=6");
+  $("recentList").innerHTML = h.items.length ? h.items.map(recentItem).join("") : `<div class="empty-state small">No scans yet</div>`;
+  if (h.items.length) { const full = await api(`/api/scan/${h.items[0].id}`); renderLatest(full); }
+}
+function renderKpis(s){
+  $("kTotal").textContent = s.total; $("kHealthy").textContent = s.healthy; $("kDiseased").textContent = s.diseased; $("kToday").textContent = s.today;
+  const decided = s.healthy + s.diseased;
+  $("kHealthyPct").textContent = decided ? Math.round(s.healthy / decided * 100) + "%" : "0%";
+  $("navToday").style.display = s.today ? "inline" : "none"; $("navToday").textContent = s.today;
+}
+
+$("captureBtn").onclick = () => {
+  if (!S.devices.some(d => d.online)) { toast("No camera online. Check ESP32-CAM power and WiFi."); return; }
+  socket.emit("capture_now", {device_id: "all"});
+  const b = $("captureBtn"); b.disabled = true; b.innerHTML = `<svg class="i"><use href="#i-camera"/></svg>Capturing…`;
+  clearTimeout(b._t); b._t = setTimeout(resetCaptureBtn, 20000);
+};
+function resetCaptureBtn(){ const b = $("captureBtn"); b.disabled = false; b.innerHTML = `<svg class="i"><use href="#i-camera"/></svg>Capture Now`; }
+$("interval").onchange = e => { socket.emit("set_interval", {interval: parseInt(e.target.value, 10)}); toast("Auto-capture updated"); };
+$("cropSel").onchange = e => { socket.emit("set_crop", {crop: e.target.value}); toast(e.target.value ? `Field crop: ${e.target.value}` : "Auto-detect all crops"); };
+$("fileInput").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("image", f);
+  toast("Analyzing photo…");
+  try { await api("/api/analyze", {method:"POST", body:fd}); } catch(err) { toast("Upload failed: " + err.message); }
+  e.target.value = "";
+};
+
+// ===================== history page =====================
+function filterParams(prefix){
+  const p = new URLSearchParams();
+  const map = prefix === "f" ? {q:"fQ", crop:"fCrop", status:"fStatus", feedback:"fFb", from:"fFrom", to:"fTo"} : {crop:"rCrop", status:"rStatus", from:"rFrom", to:"rTo"};
+  for (const [k, id] of Object.entries(map)) { const v = $(id).value.trim(); if (v) p.set(k, v); }
+  return p;
+}
+function historyRow(r){
+  return `<tr data-open="${r.id}"><td><img src="${esc(r.image_url)}" alt="" loading="lazy"></td><td>${esc(r.timestamp)}</td><td>${esc(r.plant)}</td>
+    <td><b>${esc(r.disease)}</b></td><td>${pct(r.confidence)}</td><td><span class="tag ${r.status}">${r.status}</span></td>
+    <td>${r.feedback === "correct" ? `<span style="color:var(--healthy);font-weight:700">✓</span>` : r.feedback === "wrong" ? `<span style="color:var(--diseased);font-weight:700" title="${esc(r.corrected_display)}">✗</span>` : `<span class="muted">–</span>`}</td>
+    <td class="muted">${esc(r.device_id)}</td></tr>`;
+}
+async function loadHistory(){
+  const p = filterParams("f"); p.set("page", S.hPage); p.set("page_size", 15);
+  const h = await api("/api/history?" + p);
+  S.hTotal = h.total;
+  $("hBody").innerHTML = h.items.length ? h.items.map(historyRow).join("") : `<tr><td colspan="8"><div class="empty-state">No scans found</div></td></tr>`;
+  const pages = Math.max(1, Math.ceil(h.total / h.page_size));
+  $("hCount").textContent = `${h.total} result${h.total === 1 ? "" : "s"}`;
+  $("hPageInfo").textContent = `Page ${h.page} of ${pages}`;
+  $("hPrev").disabled = h.page <= 1; $("hNext").disabled = h.page >= pages;
+  const pdfP = filterParams("f"); $("fPdf").href = "/api/report.pdf?" + pdfP;
+}
+let qTimer;
+$("fQ").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.hPage = 1; loadHistory(); }, 300); };
+["fCrop","fStatus","fFb","fFrom","fTo"].forEach(id => $(id).onchange = () => { S.hPage = 1; loadHistory(); });
+$("fReset").onclick = () => { ["fQ","fCrop","fStatus","fFb","fFrom","fTo"].forEach(id => $(id).value = ""); S.hPage = 1; loadHistory(); };
+$("hPrev").onclick = () => { S.hPage--; loadHistory(); };
+$("hNext").onclick = () => { S.hPage++; loadHistory(); };
+
+function adminHeaders(){
+  if (!S.model || !S.model.admin_password_required) return {};
+  if (!S.adminPw) { const pw = prompt("Admin password:"); if (pw === null) return null; S.adminPw = pw; }
+  return {"X-Admin-Password": S.adminPw};
+}
+async function adminApi(url, opt = {}){
+  const h = adminHeaders(); if (h === null) throw new Error("Cancelled");
+  opt.headers = Object.assign({}, opt.headers || {}, h);
+  try { return await api(url, opt); } catch(e) { if (/password/i.test(e.message)) S.adminPw = null; throw e; }
+}
+$("clearBtn").onclick = async () => {
+  if (!confirm("Delete ALL scans and photos? This cannot be undone.")) return;
+  try { await adminApi("/api/clear", {method:"POST"}); toast("History cleared"); } catch(e) { toast(e.message); }
+};
+
+// ===================== scan modal =====================
+async function openScan(id, fix = false){
+  const r = await api(`/api/scan/${id}`);
+  S.scans[r.id] = r; S.modalId = r.id;
+  await loadClasses();
+  const info = r.info || {};
+  $("mTitle").textContent = `Scan #${r.id}`;
+  $("mTag").className = "tag " + r.status; $("mTag").textContent = r.status;
+  $("mPdf").href = `/api/scan/${r.id}/report.pdf`;
+  $("mDelete").onclick = async () => {
+    if (!confirm("Delete this scan?")) return;
+    try { await adminApi(`/api/scan/${r.id}`, {method:"DELETE"}); closeModal(); toast("Scan deleted"); } catch(e) { toast(e.message); }
+  };
+  const list = arr => `<ul>${(arr || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  $("mBody").innerHTML = `
+    <div class="scan">
+      <div class="photo">${photoBlock(r, "photo")}</div>
+      <div>
+        <div class="diag-plant">${esc(r.plant)}</div>
+        <div class="diag-name">${esc(r.disease)}</div>
+        <div class="row small"><span class="muted">Confidence</span><b>${pct(r.confidence)}</b></div>
+        <div class="bar mt8"><div style="width:${r.confidence*100}%;background:${COLORS[r.status]}"></div></div>
+        <div class="kv mt16"><span>Date</span><span>${esc(r.timestamp)}</span><span>Device</span><span>${esc(r.device_id)}</span>
+          <span>AI time</span><span>${r.inference_ms} ms</span>${info.type ? `<span>Type</span><span>${esc(info.type)}</span><span>Severity</span><span>${esc(info.severity)}</span>` : ""}</div>
+        <div class="top3">${r.top3.map(t => `<div class="item"><div class="row"><span>${esc(t.plant)} – ${esc(t.disease)}</span><span class="muted">${pct(t.confidence)}</span></div></div>`).join("")}</div>
+        ${r.uncertain ? `<div class="hint">Low confidence result. Retake the photo before acting on it.</div>` : ""}
+        <div class="minichips">${r.crop_filter ? `<span>Crop: ${esc(r.crop_filter)}</span>` : ""}${r.leaf_box ? "<span>Leaf auto-cropped</span>" : ""}${r.tta ? "<span>TTA ×4</span>" : ""}</div>
+      </div>
+    </div>
+    <div class="infobox" id="mFix" style="margin-top:18px">
+      <h4>Teach the AI</h4>
+      ${fbBlock(r)}
+      <div class="row mt12" style="gap:8px;flex-wrap:wrap">
+        <select id="fixSel" style="flex:1;min-width:220px">${classOptions(r.corrected_label)}</select>
+        <button class="btn primary" id="fixSave">Save correction</button>
+      </div>
+      <p class="small muted mt8">If the AI was wrong, choose the correct disease. Corrections are exported as training data.</p>
+    </div>
+    <div class="grid g-2 mt20">
+      <div class="infobox" style="margin:0"><h4>Cause</h4><p class="small" style="line-height:1.6">${esc(info.cause)}</p><h4 class="mt12">Symptoms</h4><p class="small" style="line-height:1.6">${esc(info.symptoms)}</p></div>
+      <div class="infobox" style="margin:0"><h4>Treatment</h4><div class="small">${list(info.treatment)}</div><h4 class="mt12">Prevention</h4><div class="small">${list(info.prevention)}</div></div>
+    </div>`;
+  $("fixSave").onclick = async () => {
+    const label = $("fixSel").value; if (!label) { toast("Select the correct result first"); return; }
+    await sendFeedback(r.id, {verdict:"wrong", label});
+  };
+  $("modal").classList.add("open");
+  if (fix) { $("mFix").scrollIntoView({behavior:"smooth", block:"center"}); $("fixSel").focus(); }
+}
+function closeModal(){ $("modal").classList.remove("open"); }
+$("mClose").onclick = closeModal;
+$("modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("click", e => { const el = e.target.closest("[data-open]"); if (el) { e.preventDefault(); openScan(el.dataset.open); } });
+
+// ===================== analytics =====================
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function restyleCharts(){
+  Chart.defaults.color = cssVar("--muted"); Chart.defaults.borderColor = cssVar("--border");
+  Object.values(S.charts).forEach(c => c.update());
+}
+function chart(id, cfg){
+  if (S.charts[id]) { S.charts[id].data = cfg.data; S.charts[id].update(); return; }
+  S.charts[id] = new Chart($(id), cfg);
+}
+function renderAnalytics(){
+  const s = S.stats; if (!s) return;
+  $("aTotal").textContent = s.total;
+  const decided = s.healthy + s.diseased;
+  $("aRate").textContent = decided ? Math.round(s.diseased / decided * 100) + "%" : "0%";
+  $("aConf").textContent = pct(s.avg_confidence); $("aMs").textContent = Math.round(s.avg_inference_ms);
+  const fv = s.feedback || {};
+  $("fvAcc").textContent = fv.verified ? pct(fv.accuracy) : "—";
+  $("fvAcc").style.color = fv.verified ? (fv.accuracy >= .8 ? COLORS.healthy : fv.accuracy >= .6 ? COLORS.uncertain : COLORS.diseased) : "";
+  $("fvText").textContent = fv.verified ? `${fv.verified} scans verified · ${fv.correct} correct · ${fv.wrong} wrong` : "No scans verified yet. Use ✓ / ✗ under each result.";
+  const base = {maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{usePointStyle:true, boxWidth:8}}}};
+  chart("cTrend", {type:"bar", data:{labels:s.daily.map(d => new Date(d.day + "T00:00").toLocaleDateString([], {month:"short", day:"numeric"})),
+    datasets:[{label:"Healthy", data:s.daily.map(d => d.healthy), backgroundColor:COLORS.healthy, borderRadius:4},
+              {label:"Diseased", data:s.daily.map(d => d.diseased), backgroundColor:COLORS.diseased, borderRadius:4},
+              {label:"Uncertain", data:s.daily.map(d => d.uncertain), backgroundColor:COLORS.uncertain, borderRadius:4}]},
+    options:{...base, scales:{x:{stacked:true, grid:{display:false}}, y:{stacked:true, beginAtZero:true, ticks:{precision:0}}}}});
+  chart("cStatus", {type:"doughnut", data:{labels:["Healthy","Diseased","Uncertain"],
+    datasets:[{data:[s.healthy, s.diseased, s.uncertain], backgroundColor:[COLORS.healthy, COLORS.diseased, COLORS.uncertain], borderWidth:0}]},
+    options:{...base, cutout:"66%"}});
+  chart("cCrop", {type:"bar", data:{labels:s.by_crop.map(c => c.crop),
+    datasets:[{label:"Healthy", data:s.by_crop.map(c => c.healthy), backgroundColor:COLORS.healthy, borderRadius:4},
+              {label:"Diseased", data:s.by_crop.map(c => c.diseased), backgroundColor:COLORS.diseased, borderRadius:4},
+              {label:"Uncertain", data:s.by_crop.map(c => c.uncertain), backgroundColor:COLORS.uncertain, borderRadius:4}]},
+    options:{...base, scales:{x:{stacked:true, grid:{display:false}}, y:{stacked:true, beginAtZero:true, ticks:{precision:0}}}}});
+  chart("cTop", {type:"bar", data:{labels:s.top_diseases.map(d => d.name),
+    datasets:[{label:"Detections", data:s.top_diseases.map(d => d.count), backgroundColor:COLORS.diseased, borderRadius:5}]},
+    options:{...base, indexAxis:"y", plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true, ticks:{precision:0}}, y:{grid:{display:false}}}}});
+}
+
+// ===================== library =====================
+let libCrop = "";
+async function loadLibrary(){
+  if (!S.library) S.library = await api("/api/library");
+  const crops = [...new Set(S.library.items.map(i => i.crop_display))].sort();
+  $("libChips").innerHTML = [`<span class="chip ${libCrop ? "" : "active"}" data-crop="">All crops</span>`]
+    .concat(crops.map(c => `<span class="chip ${libCrop === c ? "active" : ""}" data-crop="${esc(c)}">${esc(c)}</span>`)).join("");
+  $("libNote").textContent = S.library.note;
+  renderLibrary();
+}
+function renderLibrary(){
+  const q = $("libQ").value.trim().toLowerCase();
+  const items = S.library.items.filter(i => (!libCrop || i.crop_display === libCrop) &&
+    (!q || JSON.stringify(i).toLowerCase().includes(q)));
+  $("libCount").textContent = `${items.length} conditions`;
+  const list = arr => `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  $("libGrid").innerHTML = items.map(i => `<div class="card">
+      <div class="row"><span class="small muted">${esc(i.crop_display)}</span><span class="sev ${esc(i.severity)}">${esc(i.severity)}</span></div>
+      <h4>${esc(i.name)}</h4>
+      <div class="row" style="justify-content:flex-start;gap:6px"><span class="tag neutral">${esc(i.type)}</span>${i.in_model ? `<span class="tag healthy">AI detectable</span>` : `<span class="tag neutral">Info only</span>`}</div>
+      <p>${esc(i.symptoms)}</p>
+      <details><summary>Cause, treatment & prevention</summary>
+        <p class="mt8"><b>Cause:</b> ${esc(i.cause)}</p>
+        <div class="mt8"><b class="small">Treatment</b>${list(i.treatment)}</div>
+        <div class="mt8"><b class="small">Prevention</b>${list(i.prevention)}</div>
+      </details></div>`).join("") || `<div class="empty-state">No matching diseases</div>`;
+}
+$("libQ").oninput = () => renderLibrary();
+$("libChips").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; libCrop = c.dataset.crop; loadLibrary(); };
+
+// ===================== reports =====================
+function updateReportLink(){ $("rDownload").href = "/api/report.pdf?" + filterParams("r"); }
+function renderExportKv(){ const fv = (S.stats && S.stats.feedback) || {};
+  $("exportKv").innerHTML = `<span>Verified scans</span><span><b>${fv.verified || 0}</b></span><span>Marked correct</span><span>${fv.correct || 0}</span><span>Corrected (wrong)</span><span>${fv.wrong || 0}</span>`; }
+["rFrom","rTo","rCrop","rStatus"].forEach(id => $(id).onchange = updateReportLink);
+document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => {
+  const r = b.dataset.range, today = new Date(), iso = d => d.toLocaleDateString("en-CA");
+  if (r === "all") { $("rFrom").value = ""; $("rTo").value = ""; }
+  else if (r === "today") { $("rFrom").value = iso(today); $("rTo").value = iso(today); }
+  else { const f = new Date(); f.setDate(f.getDate() - parseInt(r, 10) + 1); $("rFrom").value = iso(f); $("rTo").value = iso(today); }
+  updateReportLink(); toast("Range set");
+});
+
+// ===================== devices =====================
+function renderDevices(list){
+  S.devices = list;
+  const on = list.filter(d => d.online);
+  $("camDot").classList.toggle("on", on.length > 0); $("devDot").classList.toggle("on", on.length > 0);
+  $("camTxt").textContent = on.length ? `${on.length} camera${on.length > 1 ? "s" : ""} online` : "Camera offline";
+  if (list.length) {
+    const d = on[0] || list[0];
+    $("devName").textContent = d.device_id;
+    $("devMeta").textContent = d.online ? `Online · ${d.rssi ?? "?"} dBm · ${d.ip}` : `Offline · last seen ${fmtTime(d.last_seen)}`;
+  }
+  if ($("page-devices").classList.contains("active")) renderDevicesPage();
+}
+function signal(rssi){ if (rssi == null) return "—"; const q = rssi > -60 ? "Excellent" : rssi > -70 ? "Good" : rssi > -80 ? "Fair" : "Weak"; return `${q} (${rssi} dBm)`; }
+function renderDevicesPage(){
+  $("devBody").innerHTML = S.devices.length ? S.devices.map(d => `<tr style="cursor:default"><td><b>${esc(d.device_id)}</b></td>
+    <td><span class="tag ${d.online ? "healthy" : "diseased"}">${d.online ? "Online" : "Offline"}</span></td><td>${signal(d.rssi)}</td>
+    <td>${esc(d.ip)}</td><td>${esc(d.last_seen)}</td>
+    <td><button class="btn" ${d.online ? "" : "disabled"} onclick="socket.emit('capture_now',{device_id:'${esc(d.device_id)}'});toast('Capture requested')">Capture</button></td></tr>`).join("")
+    : `<tr><td colspan="6"><div class="empty-state">No camera has connected yet. Power on the ESP32-CAM.</div></td></tr>`;
+  const m = S.model || {};
+  $("srvKv").innerHTML = `<span>Confidence threshold</span><span>${pct(m.threshold || 0.6)}</span>
+    <span>Device API key</span><span>${m.device_key_required ? "Required" : "Not set (open)"}</span>
+    <span>Admin password</span><span>${m.admin_password_required ? "Required for deleting" : "Not set"}</span>
+    <span>Auto-capture</span><span>${$("interval").selectedOptions[0].text}</span>
+    <span>TensorFlow</span><span>${esc(m.tensorflow_version)}</span>`;
+  $("srvUrl").textContent = location.origin;
+  $("srvKey").innerHTML = m.device_key_required ? "Same value as the server's <code>DEVICE_API_KEY</code>" : "<span class='muted'>leave empty</span>";
+}
+
+// ===================== settings =====================
+function applySettings(s){
+  S.settings = s;
+  $("interval").value = String(s.interval);
+  $("cropSel").value = s.crop || ""; $("setCrop").value = s.crop || "";
+  $("setTta").checked = !!s.tta; $("setAutoCrop").checked = s.auto_crop !== false;
+  const t = s.telegram || {}, focused = document.activeElement;
+  const setv = (id, v) => { if (focused !== $(id)) $(id).value = v ?? ""; };
+  $("tgEnabled").checked = !!t.enabled; $("tgDis").checked = !!t.on_diseased; $("tgUnc").checked = !!t.on_uncertain; $("tgHea").checked = !!t.on_healthy;
+  setv("tgChat", t.chat_id); setv("tgCool", t.cooldown_min); setv("tgUrl", t.dashboard_url);
+  $("tgToken").placeholder = t.token_set ? `Saved (${t.token_hint || "hidden"}). Leave empty to keep` : "123456789:ABC…";
+  $("tgBadge").innerHTML = t.enabled && t.token_set && t.chat_id ? `<span class="tag healthy">Active</span>` : `<span class="tag neutral">Off</span>`;
+}
+async function saveSettings(body, msg){
+  try { const r = await adminApi("/api/settings", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}); applySettings(r.settings); if (msg) toast(msg); return true; }
+  catch(e) { toast(e.message); applySettings(S.settings); return false; }
+}
+$("setCrop").onchange = e => { socket.emit("set_crop", {crop: e.target.value}); toast(e.target.value ? `Field crop: ${e.target.value}` : "Auto-detect all crops"); };
+$("setTta").onchange = e => saveSettings({tta: e.target.checked}, e.target.checked ? "TTA on" : "TTA off");
+$("setAutoCrop").onchange = e => saveSettings({auto_crop: e.target.checked}, e.target.checked ? "Auto leaf crop on" : "Auto leaf crop off");
+function tgBody(){ return {enabled:$("tgEnabled").checked, token:$("tgToken").value.trim(), chat_id:$("tgChat").value.trim(),
+  cooldown_min:$("tgCool").value, dashboard_url:$("tgUrl").value.trim(), on_diseased:$("tgDis").checked, on_uncertain:$("tgUnc").checked, on_healthy:$("tgHea").checked}; }
+$("tgSave").onclick = async () => { const ok = await saveSettings({telegram: tgBody()}, "Telegram settings saved"); if (ok) { $("tgToken").value = ""; $("tgStatus").textContent = ""; } };
+$("tgEnabled").onchange = () => saveSettings({telegram: {enabled: $("tgEnabled").checked}}, $("tgEnabled").checked ? "Telegram alerts on" : "Telegram alerts off");
+$("tgDetect").onclick = async () => {
+  $("tgStatus").textContent = "Looking for your message to the bot…";
+  try { const r = await adminApi("/api/telegram/detect", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token:$("tgToken").value.trim()})});
+        if (r.ok) { $("tgChat").value = r.chat_id; $("tgStatus").innerHTML = `<span style="color:var(--healthy)">Found chat: <b>${esc(r.name)}</b> (${esc(r.chat_id)}). Now press Save.</span>`; }
+        else $("tgStatus").innerHTML = `<span style="color:var(--diseased)">${esc(r.error)}</span>`; }
+  catch(e) { $("tgStatus").textContent = e.message; }
+};
+$("tgTest").onclick = async () => {
+  $("tgStatus").textContent = "Sending…";
+  try { const r = await adminApi("/api/telegram/test", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({token:$("tgToken").value.trim(), chat_id:$("tgChat").value.trim()})});
+        $("tgStatus").innerHTML = r.ok ? `<span style="color:var(--healthy)">✓ Test message sent. Check Telegram.</span>` : `<span style="color:var(--diseased)">${esc(r.error || "Failed")}</span>`; }
+  catch(e) { $("tgStatus").textContent = e.message; }
+};
+
+// ===================== model info =====================
+async function loadModel(){
+  S.model = await api("/api/model");
+  const m = S.model;
+  $("sideModel").innerHTML = `<b>${esc(m.architecture)}</b><br>${m.classes} classes · ${m.crops.length} crops` + (m.val_accuracy ? `<br>Accuracy <b>${pct(m.val_accuracy)}</b>` : "");
+  $("modelKv").innerHTML = `<span>Architecture</span><span>${esc(m.architecture)}</span><span>Classes</span><span>${m.classes}</span>
+    <span>Crops</span><span>${m.crops.length}</span><span>Input size</span><span>${m.img_size}×${m.img_size} px</span>
+    ${m.val_accuracy ? `<span>Validation accuracy</span><span><b>${pct(m.val_accuracy)}</b></span>` : ""}
+    ${m.top3_accuracy ? `<span>Top-3 accuracy</span><span>${pct(m.top3_accuracy)}</span>` : ""}
+    ${m.train_images ? `<span>Training images</span><span>${m.train_images.toLocaleString()}</span>` : ""}
+    <span>Confidence threshold</span><span>${pct(m.threshold)}</span>`;
+  $("modelCrops").innerHTML = m.crops.map(c => `<span class="chip" style="cursor:default">${esc(c)}</span>`).join("");
+  const opts = `<option value="">All crops</option>` + m.crops.map(c => `<option>${esc(c)}</option>`).join("");
+  $("fCrop").innerHTML = opts; $("rCrop").innerHTML = opts;
+  const cropOpts = m.crops.map(c => `<option>${esc(c)}</option>`).join("");
+  $("cropSel").innerHTML = `<option value="">Auto-detect (all crops)</option>` + cropOpts;
+  $("setCrop").innerHTML = `<option value="">Auto-detect</option>` + cropOpts;
+  $("setCam").className = "tag " + (m.gradcam ? "healthy" : "neutral"); $("setCam").textContent = m.gradcam ? "Available" : "Not available";
+  if (S.settings) applySettings(S.settings); else api("/api/settings").then(applySettings).catch(() => {});
+  updateReportLink();
+}
+
+// ===================== socket =====================
+const socket = io();
+socket.on("connect", async () => {
+  $("serverDot").classList.add("on"); $("serverTxt").textContent = "Live";
+  try { S.stats = await api("/api/stats"); renderKpis(S.stats); renderExportKv(); renderAnalytics(); await loadRecent(); } catch(e) {}
+});
+socket.on("disconnect", () => { $("serverDot").classList.remove("on"); $("serverTxt").textContent = "Disconnected"; });
+socket.on("new_result", r => {
+  renderLatest(r); resetCaptureBtn();
+  const rl = $("recentList"); if (rl.querySelector(".empty-state")) rl.innerHTML = "";
+  rl.insertAdjacentHTML("afterbegin", recentItem(r)); while (rl.children.length > 6) rl.lastElementChild.remove();
+  if ($("page-history").classList.contains("active")) loadHistory();
+  toast(`${r.plant}: ${r.disease} (${pct(r.confidence)})`);
+});
+socket.on("stats", s => { S.stats = s; renderKpis(s); renderExportKv(); if ($("page-analytics").classList.contains("active")) renderAnalytics(); });
+socket.on("settings", applySettings);
+socket.on("scan_updated", scanUpdated);
+socket.on("devices", renderDevices);
+socket.on("deleted", () => { loadRecent(); if ($("page-history").classList.contains("active")) loadHistory(); });
+socket.on("cleared", () => { loadRecent(); if ($("page-history").classList.contains("active")) loadHistory();
+  $("latestImg").innerHTML = `<div class="empty">No scan yet.</div>`; $("latestInfo").style.display = "none"; });
+
+// ===================== init =====================
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+restyleCharts();
+loadModel().then(route).catch(() => route());
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+*.pem
+.env
+server/settings.json
+server/data/
+server/captures/
+server/*.db
+*.db
+server/model/*.keras
+server/model/*.h5
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.zip
+outputs/

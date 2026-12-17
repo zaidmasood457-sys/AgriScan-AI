@@ -1,0 +1,1451 @@
+{
+ "_note": "Treatment information is general guidance for education. Always follow the product label and consult your local agriculture extension officer before using any chemical.",
+ "diseases": [
+  {
+   "crop": "apple",
+   "aliases": [
+    "apple_scab"
+   ],
+   "name": "Apple Scab",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Venturia inaequalis",
+   "symptoms": "Olive-green to dark brown velvety spots on leaves and scabby, cracked lesions on fruit; heavy infection causes early leaf drop.",
+   "treatment": [
+    "Spray a protectant fungicide such as captan or mancozeb from green-tip stage, repeating as per label during wet spells",
+    "Use systemic fungicides (e.g. myclobutanil, difenoconazole) when infection periods are frequent",
+    "Remove and destroy badly infected leaves and fruit"
+   ],
+   "prevention": [
+    "Rake and destroy fallen leaves in autumn to cut overwintering spores",
+    "Prune for open canopy and good air flow",
+    "Plant scab-resistant varieties where possible"
+   ]
+  },
+  {
+   "crop": "apple",
+   "aliases": [
+    "black_rot"
+   ],
+   "name": "Black Rot",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Botryosphaeria obtusa",
+   "symptoms": "Purple-edged 'frog-eye' leaf spots with tan centres, rotting fruit that turns black and mummifies, and cankers on limbs.",
+   "treatment": [
+    "Prune out dead wood, cankers and mummified fruit and burn them",
+    "Apply captan or another labelled fungicide from petal fall through summer",
+    "Treat pruning wounds and avoid injuring bark"
+   ],
+   "prevention": [
+    "Remove fruit mummies and dead branches every winter",
+    "Keep trees vigorous with balanced fertiliser and watering",
+    "Control insects that wound fruit"
+   ]
+  },
+  {
+   "crop": "apple",
+   "aliases": [
+    "cedar_apple_rust"
+   ],
+   "name": "Cedar Apple Rust",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Gymnosporangium juniperi-virginianae (alternates between apple and juniper/cedar)",
+   "symptoms": "Bright yellow-orange spots on upper leaf surface that enlarge, with small tube-like structures underneath; fruit may show spots.",
+   "treatment": [
+    "Spray a labelled fungicide (e.g. myclobutanil or mancozeb) from pink bud stage through early summer",
+    "Remove heavily infected leaves",
+    "Repeat sprays after rain as per label"
+   ],
+   "prevention": [
+    "Remove nearby juniper/cedar hosts or galls where practical",
+    "Grow rust-resistant apple varieties",
+    "Monitor in spring during wet weather"
+   ]
+  },
+  {
+   "crop": "cherry",
+   "aliases": [
+    "powdery_mildew"
+   ],
+   "name": "Powdery Mildew",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Podosphaera clandestina",
+   "symptoms": "White powdery fungal growth on young leaves and shoots; leaves curl, become distorted and may drop early.",
+   "treatment": [
+    "Spray sulphur, potassium bicarbonate or a labelled systemic fungicide at first sign",
+    "Prune and destroy infected shoots",
+    "Repeat treatment at label interval during humid weather"
+   ],
+   "prevention": [
+    "Prune for open canopy and sunlight",
+    "Avoid excess nitrogen fertiliser",
+    "Avoid overhead irrigation late in the day"
+   ]
+  },
+  {
+   "crop": "corn",
+   "aliases": [
+    "cercospora_leaf_spot_gray_leaf_spot",
+    "gray_leaf_spot",
+    "cercospora"
+   ],
+   "name": "Gray Leaf Spot (Cercospora)",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Cercospora zeae-maydis",
+   "symptoms": "Long, narrow, rectangular grey to tan lesions running between leaf veins; lesions merge and blight whole leaves.",
+   "treatment": [
+    "Apply a strobilurin or triazole fungicide (e.g. azoxystrobin, propiconazole) at early disease on upper leaves",
+    "Prioritise fields with susceptible hybrids and humid weather",
+    "Follow label dose and pre-harvest interval"
+   ],
+   "prevention": [
+    "Grow resistant hybrids",
+    "Rotate with non-host crops and bury or remove crop residue",
+    "Avoid continuous maize on the same field"
+   ]
+  },
+  {
+   "crop": "corn",
+   "aliases": [
+    "common_rust"
+   ],
+   "name": "Common Rust",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Puccinia sorghi",
+   "symptoms": "Small, oval, cinnamon-brown powdery pustules scattered on both leaf surfaces.",
+   "treatment": [
+    "Spray a triazole or strobilurin fungicide if pustules appear early on upper leaves",
+    "Remove volunteer maize plants",
+    "Monitor fields weekly in cool, humid weather"
+   ],
+   "prevention": [
+    "Plant rust-resistant hybrids",
+    "Sow at recommended time to avoid peak rust periods",
+    "Maintain balanced fertilisation"
+   ]
+  },
+  {
+   "crop": "corn",
+   "aliases": [
+    "northern_leaf_blight"
+   ],
+   "name": "Northern Leaf Blight",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Exserohilum turcicum",
+   "symptoms": "Long (2.5–15 cm), cigar-shaped grey-green to tan lesions on leaves, starting from the lower leaves.",
+   "treatment": [
+    "Apply a labelled fungicide (e.g. azoxystrobin + propiconazole) when lesions reach the ear leaf before tasselling",
+    "Remove severely infected lower leaves in small plots",
+    "Follow label instructions"
+   ],
+   "prevention": [
+    "Use resistant hybrids",
+    "Crop rotation and residue management",
+    "Avoid dense planting that keeps leaves wet"
+   ]
+  },
+  {
+   "crop": "grape",
+   "aliases": [
+    "black_rot"
+   ],
+   "name": "Black Rot",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Guignardia bidwellii",
+   "symptoms": "Small brown circular leaf spots with dark borders; berries shrivel into hard black mummies.",
+   "treatment": [
+    "Spray mancozeb, myclobutanil or another labelled fungicide from early shoot growth to berry set",
+    "Remove mummified berries and infected tendrils",
+    "Repeat sprays after rain"
+   ],
+   "prevention": [
+    "Remove all mummies from vines and ground in winter",
+    "Train vines for open canopy and quick drying",
+    "Control weeds under the vines"
+   ]
+  },
+  {
+   "crop": "grape",
+   "aliases": [
+    "esca_black_measles",
+    "esca"
+   ],
+   "name": "Esca (Black Measles)",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Complex of trunk-wood fungi (Phaeomoniella, Phaeoacremonium spp.)",
+   "symptoms": "'Tiger-stripe' yellow/red patches between leaf veins, dark spots on berries, and sudden wilting of shoots.",
+   "treatment": [
+    "No curative spray exists; cut out infected arms/trunks well below visible symptoms",
+    "Seal large pruning wounds with a wound protectant",
+    "Remove and burn dead vines"
+   ],
+   "prevention": [
+    "Prune in dry weather and protect cuts",
+    "Use healthy certified planting material",
+    "Avoid large pruning wounds"
+   ]
+  },
+  {
+   "crop": "grape",
+   "aliases": [
+    "leaf_blight_isariopsis_leaf_spot",
+    "leaf_blight"
+   ],
+   "name": "Leaf Blight (Isariopsis Leaf Spot)",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Pseudocercospora vitis (Isariopsis clavispora)",
+   "symptoms": "Irregular dark brown spots on older leaves that join into large dead areas; leaves dry and fall early.",
+   "treatment": [
+    "Spray copper oxychloride or mancozeb at first symptoms",
+    "Remove and destroy infected leaves",
+    "Repeat at label interval in humid weather"
+   ],
+   "prevention": [
+    "Improve air flow by canopy management",
+    "Clean up fallen leaves",
+    "Avoid wetting foliage"
+   ]
+  },
+  {
+   "crop": "orange",
+   "aliases": [
+    "haunglongbing_citrus_greening",
+    "haunglongbing",
+    "citrus_greening"
+   ],
+   "name": "Citrus Greening (HLB)",
+   "type": "Bacterial",
+   "severity": "High",
+   "cause": "Bacterium Candidatus Liberibacter spp., spread by the Asian citrus psyllid",
+   "symptoms": "Blotchy, asymmetric yellow mottling of leaves, small lopsided bitter fruit that stays green, twig dieback.",
+   "treatment": [
+    "No cure: remove and destroy infected trees to protect the orchard",
+    "Control psyllid vectors with labelled insecticides (e.g. imidacloprid) on a regular schedule",
+    "Supply balanced nutrition to prolong productivity of mildly affected trees"
+   ],
+   "prevention": [
+    "Plant certified disease-free nursery stock",
+    "Monitor and control psyllids regularly",
+    "Inspect orchards and remove symptomatic trees early"
+   ]
+  },
+  {
+   "crop": "peach",
+   "aliases": [
+    "bacterial_spot"
+   ],
+   "name": "Bacterial Spot",
+   "type": "Bacterial",
+   "severity": "Medium",
+   "cause": "Bacterium Xanthomonas arboricola pv. pruni",
+   "symptoms": "Small water-soaked angular leaf spots that turn purple-brown and fall out ('shot holes'); fruit get pitted spots.",
+   "treatment": [
+    "Spray copper-based bactericide during leaf fall and early spring (follow label to avoid leaf injury)",
+    "Oxytetracycline sprays where registered",
+    "Prune out cankered twigs"
+   ],
+   "prevention": [
+    "Plant resistant varieties",
+    "Avoid sandy, stressed sites and windbreak-less orchards",
+    "Balanced nitrogen; avoid excess vigour"
+   ]
+  },
+  {
+   "crop": "pepper",
+   "aliases": [
+    "bacterial_spot"
+   ],
+   "name": "Bacterial Spot",
+   "type": "Bacterial",
+   "severity": "Medium",
+   "cause": "Bacterium Xanthomonas spp.",
+   "symptoms": "Small water-soaked spots on leaves that turn brown with yellow halos; leaves drop; raised scabby spots on fruit.",
+   "treatment": [
+    "Spray copper hydroxide/oxychloride, often mixed with mancozeb, at first symptoms",
+    "Remove infected plants and debris",
+    "Avoid working in the field when plants are wet"
+   ],
+   "prevention": [
+    "Use certified disease-free seed and transplants",
+    "Rotate crops for 2–3 years away from pepper/tomato",
+    "Use drip instead of overhead irrigation"
+   ]
+  },
+  {
+   "crop": "potato",
+   "aliases": [
+    "early_blight"
+   ],
+   "name": "Early Blight",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Alternaria solani",
+   "symptoms": "Dark brown spots with concentric 'target' rings on older leaves, surrounded by yellowing.",
+   "treatment": [
+    "Spray mancozeb, chlorothalonil or azoxystrobin at first symptoms, repeating at label interval",
+    "Remove badly infected lower leaves",
+    "Keep plants well fed (stressed plants are more susceptible)"
+   ],
+   "prevention": [
+    "Rotate crops (avoid potato/tomato for 2–3 years)",
+    "Use certified seed tubers",
+    "Destroy crop debris after harvest"
+   ]
+  },
+  {
+   "crop": "potato",
+   "aliases": [
+    "late_blight"
+   ],
+   "name": "Late Blight",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Oomycete Phytophthora infestans",
+   "symptoms": "Large, dark, water-soaked patches on leaves with white mould on the underside in humid weather; rapid collapse of plants and tuber rot.",
+   "treatment": [
+    "Act immediately: spray metalaxyl + mancozeb, cymoxanil + mancozeb or dimethomorph as per label",
+    "Remove and destroy infected plants away from the field",
+    "Repeat sprays every 7–10 days in cool wet weather"
+   ],
+   "prevention": [
+    "Plant certified disease-free seed",
+    "Avoid overhead irrigation and ensure good drainage",
+    "Earth up tubers and destroy volunteer/cull potatoes"
+   ]
+  },
+  {
+   "crop": "squash",
+   "aliases": [
+    "powdery_mildew"
+   ],
+   "name": "Powdery Mildew",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungi Podosphaera xanthii / Erysiphe cichoracearum",
+   "symptoms": "White powdery patches on upper leaf surface that spread; leaves yellow, dry and die early.",
+   "treatment": [
+    "Spray sulphur, potassium bicarbonate or a labelled systemic fungicide at first sign",
+    "Remove heavily infected leaves",
+    "Alternate fungicide groups to avoid resistance"
+   ],
+   "prevention": [
+    "Grow resistant varieties",
+    "Give plants enough spacing and sunlight",
+    "Avoid excess nitrogen"
+   ]
+  },
+  {
+   "crop": "strawberry",
+   "aliases": [
+    "leaf_scorch"
+   ],
+   "name": "Leaf Scorch",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Diplocarpon earlianum",
+   "symptoms": "Many small irregular purple blotches on leaves; centres turn brown and leaves look scorched and dry.",
+   "treatment": [
+    "Remove and destroy infected leaves after harvest",
+    "Spray a labelled fungicide (e.g. captan) from early growth",
+    "Renovate beds after harvest"
+   ],
+   "prevention": [
+    "Plant resistant cultivars and disease-free plants",
+    "Use drip irrigation and good spacing",
+    "Rotate beds every few years"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "bacterial_spot"
+   ],
+   "name": "Bacterial Spot",
+   "type": "Bacterial",
+   "severity": "Medium",
+   "cause": "Bacterium Xanthomonas spp.",
+   "symptoms": "Small dark water-soaked spots on leaves and fruit, often with yellow halos; leaves turn yellow and drop.",
+   "treatment": [
+    "Spray copper-based bactericide plus mancozeb at first symptoms",
+    "Remove infected leaves and plants",
+    "Avoid handling wet plants"
+   ],
+   "prevention": [
+    "Use disease-free seed and seedlings",
+    "Rotate with non-solanaceous crops",
+    "Use drip irrigation"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "early_blight"
+   ],
+   "name": "Early Blight",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Alternaria solani",
+   "symptoms": "Brown spots with concentric rings (target pattern) on older lower leaves, with yellow tissue around them.",
+   "treatment": [
+    "Spray mancozeb, chlorothalonil or azoxystrobin at first symptoms",
+    "Remove lower infected leaves",
+    "Mulch to stop soil splash"
+   ],
+   "prevention": [
+    "Crop rotation of 2–3 years",
+    "Stake plants and prune for air flow",
+    "Destroy plant debris after harvest"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "late_blight"
+   ],
+   "name": "Late Blight",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Oomycete Phytophthora infestans",
+   "symptoms": "Large greasy dark patches on leaves and stems, white mould under leaves in humid weather, brown firm rot on fruit.",
+   "treatment": [
+    "Spray metalaxyl + mancozeb or cymoxanil + mancozeb immediately, as per label",
+    "Remove and destroy infected plants",
+    "Repeat sprays every 7–10 days in cool wet weather"
+   ],
+   "prevention": [
+    "Avoid overhead irrigation",
+    "Keep tomatoes away from potato fields",
+    "Use resistant varieties where available"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "leaf_mold",
+    "leaf_mould"
+   ],
+   "name": "Leaf Mold",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Passalora fulva (Fulvia fulva)",
+   "symptoms": "Pale yellow spots on upper leaf surface with olive-green to grey velvety mould underneath; common in greenhouses.",
+   "treatment": [
+    "Improve ventilation and lower humidity",
+    "Spray chlorothalonil, mancozeb or copper fungicide",
+    "Remove infected leaves"
+   ],
+   "prevention": [
+    "Use resistant varieties",
+    "Space plants well and avoid wetting leaves",
+    "Clean greenhouse between seasons"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "septoria_leaf_spot"
+   ],
+   "name": "Septoria Leaf Spot",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Septoria lycopersici",
+   "symptoms": "Many small circular spots with dark borders and grey centres containing tiny black dots, starting on lower leaves.",
+   "treatment": [
+    "Remove infected lower leaves",
+    "Spray chlorothalonil, mancozeb or copper fungicide at label interval",
+    "Mulch around plants"
+   ],
+   "prevention": [
+    "Rotate crops and remove debris",
+    "Avoid overhead watering",
+    "Control solanaceous weeds"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "spider_mites_two_spotted_spider_mite",
+    "spider_mites"
+   ],
+   "name": "Spider Mites (Two-spotted)",
+   "type": "Pest",
+   "severity": "Medium",
+   "cause": "Mite Tetranychus urticae",
+   "symptoms": "Fine yellow speckling (stippling) on leaves, fine webbing underneath, leaves turn bronze and dry in hot dry weather.",
+   "treatment": [
+    "Spray a labelled miticide (e.g. abamectin, spiromesifen) on leaf undersides",
+    "Wash plants with strong water spray or use insecticidal soap/neem oil for light infestations",
+    "Rotate miticide groups to avoid resistance"
+   ],
+   "prevention": [
+    "Avoid water stress and dusty conditions",
+    "Conserve natural predators (avoid broad-spectrum insecticides)",
+    "Remove heavily infested leaves early"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "target_spot"
+   ],
+   "name": "Target Spot",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Corynespora cassiicola",
+   "symptoms": "Brown spots with light centres and concentric rings on leaves, stems and fruit; may cause heavy defoliation.",
+   "treatment": [
+    "Spray chlorothalonil, mancozeb or azoxystrobin as per label",
+    "Remove infected lower leaves",
+    "Improve air circulation"
+   ],
+   "prevention": [
+    "Crop rotation and debris removal",
+    "Avoid dense canopy",
+    "Avoid overhead irrigation"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "tomato_yellow_leaf_curl_virus",
+    "yellow_leaf_curl_virus"
+   ],
+   "name": "Yellow Leaf Curl Virus (TYLCV)",
+   "type": "Viral",
+   "severity": "High",
+   "cause": "Begomovirus spread by whitefly (Bemisia tabaci)",
+   "symptoms": "Leaves curl upward, become small, crinkled and yellow at the edges; plants are stunted and flowers drop.",
+   "treatment": [
+    "No cure: uproot and destroy infected plants early",
+    "Control whiteflies with labelled insecticides (e.g. imidacloprid, pyriproxyfen) or yellow sticky traps",
+    "Keep the field free of weeds that host whiteflies"
+   ],
+   "prevention": [
+    "Plant TYLCV-resistant varieties",
+    "Raise seedlings under insect-proof net",
+    "Use reflective mulches and avoid planting near infected fields"
+   ]
+  },
+  {
+   "crop": "tomato",
+   "aliases": [
+    "tomato_mosaic_virus",
+    "mosaic_virus"
+   ],
+   "name": "Tomato Mosaic Virus",
+   "type": "Viral",
+   "severity": "Medium",
+   "cause": "Tomato mosaic virus (ToMV), spread by contact, tools and seed",
+   "symptoms": "Light and dark green mosaic mottling on leaves, leaf distortion and stunted growth.",
+   "treatment": [
+    "No cure: remove and destroy infected plants",
+    "Disinfect tools and hands (soap or milk solution) between plants",
+    "Avoid tobacco use while handling plants"
+   ],
+   "prevention": [
+    "Use certified virus-free seed and resistant varieties",
+    "Practice good hygiene in nursery",
+    "Rotate crops"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "brown_rust",
+    "leaf_rust",
+    "brown_rust_leaf_rust"
+   ],
+   "name": "Brown Rust (Leaf Rust)",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Puccinia triticina",
+   "symptoms": "Small round orange-brown powdery pustules scattered randomly on leaves.",
+   "treatment": [
+    "Spray a triazole fungicide (e.g. propiconazole, tebuconazole) as soon as pustules appear",
+    "Repeat after 15–20 days if disease continues",
+    "Follow local agriculture department advisories"
+   ],
+   "prevention": [
+    "Sow rust-resistant varieties recommended for your area",
+    "Sow at the recommended time; avoid late sowing",
+    "Avoid excess nitrogen fertiliser"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "yellow_rust",
+    "stripe_rust",
+    "yellow_rust_stripe_rust"
+   ],
+   "name": "Yellow Rust (Stripe Rust)",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Puccinia striiformis f. sp. tritici",
+   "symptoms": "Yellow-orange powdery pustules arranged in long stripes along the leaf veins; favoured by cool, humid weather.",
+   "treatment": [
+    "Spray propiconazole or tebuconazole immediately at first stripes",
+    "Repeat after 15–20 days if needed",
+    "Survey nearby fields; rust spreads quickly by wind"
+   ],
+   "prevention": [
+    "Grow resistant varieties",
+    "Timely sowing and balanced fertiliser",
+    "Monitor fields from January to March in cool weather"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "black_rust",
+    "stem_rust",
+    "black_rust_stem_rust"
+   ],
+   "name": "Black Rust (Stem Rust)",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Puccinia graminis f. sp. tritici",
+   "symptoms": "Elongated reddish-brown to black pustules on stems and leaf sheaths that rupture the surface; stems weaken and lodge.",
+   "treatment": [
+    "Spray a triazole fungicide (propiconazole/tebuconazole) at first appearance",
+    "Repeat as per label if infection spreads",
+    "Report outbreaks to local agriculture officials"
+   ],
+   "prevention": [
+    "Use resistant varieties",
+    "Avoid late sowing",
+    "Remove volunteer wheat and alternate hosts"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "septoria",
+    "septoria_leaf_blotch",
+    "septoria_tritici_blotch"
+   ],
+   "name": "Septoria Leaf Blotch",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Zymoseptoria tritici",
+   "symptoms": "Yellow flecks turning into long brown blotches with tiny black dots (pycnidia), starting on lower leaves.",
+   "treatment": [
+    "Spray a triazole or strobilurin fungicide (e.g. tebuconazole, azoxystrobin) at flag-leaf stage if disease rises",
+    "Remove infected crop residue",
+    "Follow label dose"
+   ],
+   "prevention": [
+    "Rotate crops and plough in residue",
+    "Use tolerant varieties",
+    "Avoid very early sowing and dense crops"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "mildew",
+    "powdery_mildew"
+   ],
+   "name": "Powdery Mildew",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Blumeria graminis f. sp. tritici",
+   "symptoms": "White to grey cottony fungal patches on leaves and stems, later with black dots.",
+   "treatment": [
+    "Spray sulphur or a triazole fungicide (e.g. propiconazole) at early stage",
+    "Repeat as per label",
+    "Avoid excess nitrogen"
+   ],
+   "prevention": [
+    "Grow resistant varieties",
+    "Balanced fertilisation",
+    "Avoid very dense sowing"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "smut",
+    "loose_smut"
+   ],
+   "name": "Smut (Loose Smut)",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Ustilago tritici (seed-borne)",
+   "symptoms": "Grain in the ear is replaced by a mass of black powdery spores, leaving a bare stalk.",
+   "treatment": [
+    "Rogue out (pull and bury) smutted ears before spores spread",
+    "Seed treatment with a systemic fungicide (e.g. carboxin + thiram, tebuconazole) for next season",
+    "Do not save seed from infected fields"
+   ],
+   "prevention": [
+    "Always sow treated, certified seed",
+    "Use resistant varieties",
+    "Inspect seed crop at heading"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "blast",
+    "wheat_blast"
+   ],
+   "name": "Wheat Blast",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Magnaporthe oryzae pathotype Triticum",
+   "symptoms": "Bleached (white) ears above the infection point on the rachis, shrivelled grains; eye-shaped leaf lesions.",
+   "treatment": [
+    "Spray a strobilurin + triazole fungicide at heading when weather is warm and humid",
+    "Destroy infected crop residue",
+    "Report suspected blast to agriculture officials"
+   ],
+   "prevention": [
+    "Use certified, treated seed from blast-free areas",
+    "Adjust sowing date to avoid warm humid heading",
+    "Crop rotation"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "leaf_blight"
+   ],
+   "name": "Leaf Blight",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Bipolaris sorokiniana and related fungi",
+   "symptoms": "Brown oval spots with yellow margins that merge and blight leaves, usually from lower leaves up.",
+   "treatment": [
+    "Spray propiconazole or mancozeb at early disease",
+    "Remove infected residue",
+    "Ensure balanced nutrition (especially potash)"
+   ],
+   "prevention": [
+    "Treat seed with a fungicide",
+    "Crop rotation",
+    "Timely sowing and good drainage"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "tan_spot"
+   ],
+   "name": "Tan Spot",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Pyrenophora tritici-repentis",
+   "symptoms": "Tan oval spots with a yellow halo and often a small dark centre on leaves.",
+   "treatment": [
+    "Spray a triazole or strobilurin fungicide if spots spread to upper leaves",
+    "Remove or bury residue",
+    "Follow label instructions"
+   ],
+   "prevention": [
+    "Rotate crops (avoid wheat after wheat)",
+    "Use tolerant varieties",
+    "Bury stubble"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "common_root_rot",
+    "root_rot"
+   ],
+   "name": "Common Root Rot",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Bipolaris sorokiniana (and Fusarium spp.)",
+   "symptoms": "Brown to black lesions on roots and stem base, stunted plants and white heads with poor grain fill.",
+   "treatment": [
+    "Use fungicide seed treatment for the next crop",
+    "Improve drainage and avoid moisture stress",
+    "Remove severely affected plants"
+   ],
+   "prevention": [
+    "Crop rotation with non-cereal crops",
+    "Balanced fertilisation",
+    "Avoid deep sowing"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "fusarium_head_blight",
+    "head_blight",
+    "scab"
+   ],
+   "name": "Fusarium Head Blight (Scab)",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Fusarium graminearum",
+   "symptoms": "Premature bleaching of spikelets on the ear with pink-orange fungal growth; shrivelled grains that may contain toxins.",
+   "treatment": [
+    "Spray a triazole (e.g. tebuconazole, metconazole) at early flowering",
+    "Harvest promptly and dry grain well",
+    "Do not feed visibly infected grain to animals without testing"
+   ],
+   "prevention": [
+    "Avoid wheat after maize",
+    "Bury crop residue",
+    "Use less susceptible varieties"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "aphid",
+    "aphids"
+   ],
+   "name": "Aphids",
+   "type": "Pest",
+   "severity": "Medium",
+   "cause": "Insects (e.g. Sitobion avenae, Rhopalosiphum padi)",
+   "symptoms": "Clusters of small soft-bodied insects on leaves and ears; yellowing, sticky honeydew and poor grain filling.",
+   "treatment": [
+    "Spray a labelled insecticide (e.g. imidacloprid, thiamethoxam) only when aphids cross the threshold",
+    "Use neem-based sprays for light infestations",
+    "Avoid unnecessary broad-spectrum sprays"
+   ],
+   "prevention": [
+    "Conserve ladybird beetles and other natural enemies",
+    "Timely sowing",
+    "Monitor fields regularly from tillering"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "mite",
+    "mites"
+   ],
+   "name": "Mites",
+   "type": "Pest",
+   "severity": "Medium",
+   "cause": "Mites (e.g. wheat curl mite, brown wheat mite)",
+   "symptoms": "Fine yellow streaks or speckling on leaves, leaf curling and rolling, stunted plants.",
+   "treatment": [
+    "Spray a labelled miticide/acaricide if infestation is heavy",
+    "Irrigate to reduce dry-stress conditions favouring mites",
+    "Remove volunteer wheat"
+   ],
+   "prevention": [
+    "Destroy volunteer cereals before sowing",
+    "Crop rotation",
+    "Avoid very early sowing"
+   ]
+  },
+  {
+   "crop": "wheat",
+   "aliases": [
+    "stem_fly",
+    "stemfly"
+   ],
+   "name": "Stem Fly",
+   "type": "Pest",
+   "severity": "Medium",
+   "cause": "Fly larvae boring into stems",
+   "symptoms": "Central shoot of young tillers dries and dies ('dead heart'); larvae tunnel inside the stem.",
+   "treatment": [
+    "Apply a labelled systemic insecticide if dead hearts are widespread",
+    "Pull out and destroy affected tillers",
+    "Seek local extension advice for threshold"
+   ],
+   "prevention": [
+    "Timely sowing",
+    "Seed treatment with a systemic insecticide",
+    "Crop rotation"
+   ]
+  },
+  {
+   "crop": "rice",
+   "aliases": [
+    "bacterial_leaf_blight",
+    "bacterial_blight"
+   ],
+   "name": "Bacterial Leaf Blight",
+   "type": "Bacterial",
+   "severity": "High",
+   "cause": "Bacterium Xanthomonas oryzae pv. oryzae",
+   "symptoms": "Water-soaked yellowish stripes starting from leaf tips and edges, turning straw-coloured with wavy margins.",
+   "treatment": [
+    "Drain the field for a few days and avoid excess nitrogen",
+    "Spray a copper-based bactericide (e.g. copper oxychloride) where recommended",
+    "Remove infected stubble and weeds"
+   ],
+   "prevention": [
+    "Grow resistant varieties",
+    "Balanced NPK, split nitrogen doses",
+    "Avoid clipping seedling tips at transplanting"
+   ]
+  },
+  {
+   "crop": "rice",
+   "aliases": [
+    "brown_spot"
+   ],
+   "name": "Brown Spot",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Bipolaris oryzae (Cochliobolus miyabeanus)",
+   "symptoms": "Oval brown spots with grey centres on leaves and grains; common in nutrient-poor soils.",
+   "treatment": [
+    "Spray mancozeb, propiconazole or tricyclazole as per label",
+    "Correct nutrient deficiencies (potash, silicon)",
+    "Treat seed for the next crop"
+   ],
+   "prevention": [
+    "Use fungicide-treated, healthy seed",
+    "Balanced fertilisation",
+    "Maintain proper water management"
+   ]
+  },
+  {
+   "crop": "rice",
+   "aliases": [
+    "leaf_blast",
+    "blast"
+   ],
+   "name": "Leaf Blast",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Magnaporthe oryzae (Pyricularia oryzae)",
+   "symptoms": "Diamond/eye-shaped lesions with grey centres and brown borders on leaves; can spread to neck and panicle.",
+   "treatment": [
+    "Spray tricyclazole, isoprothiolane or azoxystrobin at first lesions",
+    "Avoid excess nitrogen during outbreaks",
+    "Repeat at panicle emergence if needed"
+   ],
+   "prevention": [
+    "Grow blast-resistant varieties",
+    "Split nitrogen application",
+    "Destroy infected straw and stubble"
+   ]
+  },
+  {
+   "crop": "rice",
+   "aliases": [
+    "leaf_scald"
+   ],
+   "name": "Leaf Scald",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Microdochium oryzae",
+   "symptoms": "Zoned, wavy lesions starting from leaf tips or edges, giving a scalded appearance.",
+   "treatment": [
+    "Spray a labelled fungicide (e.g. propiconazole, mancozeb)",
+    "Avoid excess nitrogen",
+    "Remove infected residue"
+   ],
+   "prevention": [
+    "Use healthy, treated seed",
+    "Balanced fertilisation",
+    "Proper plant spacing"
+   ]
+  },
+  {
+   "crop": "rice",
+   "aliases": [
+    "sheath_blight"
+   ],
+   "name": "Sheath Blight",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Rhizoctonia solani",
+   "symptoms": "Oval greenish-grey lesions on leaf sheaths near the water line, enlarging with brown borders; lodging.",
+   "treatment": [
+    "Spray validamycin, hexaconazole or azoxystrobin directed at the lower plant",
+    "Drain field temporarily",
+    "Reduce nitrogen"
+   ],
+   "prevention": [
+    "Wider plant spacing",
+    "Remove weeds and infected stubble",
+    "Balanced fertilisation"
+   ]
+  },
+  {
+   "crop": "rice",
+   "aliases": [
+    "tungro"
+   ],
+   "name": "Tungro",
+   "type": "Viral",
+   "severity": "High",
+   "cause": "Rice tungro viruses spread by green leafhopper",
+   "symptoms": "Yellow-orange discolouration of leaves from the tip, stunted plants with fewer tillers.",
+   "treatment": [
+    "Uproot and destroy infected plants",
+    "Control green leafhoppers with labelled insecticides",
+    "Avoid staggered planting"
+   ],
+   "prevention": [
+    "Grow tolerant varieties",
+    "Synchronous planting in the area",
+    "Remove volunteer and stubble rice"
+   ]
+  },
+  {
+   "crop": "cotton",
+   "aliases": [
+    "alternaria_leaf_spot",
+    "alternaria_leaf",
+    "alternaria"
+   ],
+   "name": "Alternaria Leaf Spot",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Alternaria macrospora",
+   "symptoms": "Small brown circular spots with concentric rings, often with purple margins; heavy leaf drop.",
+   "treatment": [
+    "Spray mancozeb, copper oxychloride or a triazole fungicide as per label",
+    "Remove infected lower leaves",
+    "Correct potassium deficiency"
+   ],
+   "prevention": [
+    "Balanced fertilisation, especially potash",
+    "Crop rotation and residue removal",
+    "Avoid water stress"
+   ]
+  },
+  {
+   "crop": "cotton",
+   "aliases": [
+    "bacterial_blight"
+   ],
+   "name": "Bacterial Blight",
+   "type": "Bacterial",
+   "severity": "High",
+   "cause": "Bacterium Xanthomonas citri pv. malvacearum",
+   "symptoms": "Angular water-soaked leaf spots turning brown/black, black streaks on veins ('vein blight') and boll rot.",
+   "treatment": [
+    "Spray copper oxychloride (with streptocycline where permitted) at first symptoms",
+    "Remove and destroy infected plant parts",
+    "Avoid overhead irrigation"
+   ],
+   "prevention": [
+    "Use acid-delinted, treated seed",
+    "Grow resistant varieties",
+    "Destroy crop debris after harvest"
+   ]
+  },
+  {
+   "crop": "cotton",
+   "aliases": [
+    "fusarium_wilt"
+   ],
+   "name": "Fusarium Wilt",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Soil fungus Fusarium oxysporum f. sp. vasinfectum",
+   "symptoms": "Yellowing and wilting of leaves starting from lower leaves, brown discolouration inside the stem.",
+   "treatment": [
+    "No effective spray; uproot and destroy wilted plants",
+    "Improve soil health and drainage",
+    "Seed treatment with fungicide or Trichoderma for next crop"
+   ],
+   "prevention": [
+    "Grow wilt-resistant varieties",
+    "Long crop rotation",
+    "Control nematodes"
+   ]
+  },
+  {
+   "crop": "cotton",
+   "aliases": [
+    "verticillium_wilt"
+   ],
+   "name": "Verticillium Wilt",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Soil fungus Verticillium dahliae",
+   "symptoms": "Yellow patches between veins turning brown ('tiger stripe'), wilting and leaf drop; brown streaks in stem.",
+   "treatment": [
+    "No curative spray; remove severely infected plants",
+    "Avoid excess nitrogen and irrigation",
+    "Improve soil organic matter"
+   ],
+   "prevention": [
+    "Resistant varieties",
+    "Rotation with cereals",
+    "Avoid deep cultivation that spreads inoculum"
+   ]
+  },
+  {
+   "crop": "cotton",
+   "aliases": [
+    "curl_virus",
+    "leaf_curl",
+    "cotton_leaf_curl_virus"
+   ],
+   "name": "Cotton Leaf Curl Virus",
+   "type": "Viral",
+   "severity": "High",
+   "cause": "Begomovirus spread by whitefly (Bemisia tabaci)",
+   "symptoms": "Upward/downward curling of leaves, thickened veins and leaf-like outgrowths (enations) under leaves; stunted plants.",
+   "treatment": [
+    "No cure: remove early-infected plants",
+    "Control whitefly with labelled insecticides and yellow sticky traps",
+    "Destroy alternate weed hosts"
+   ],
+   "prevention": [
+    "Grow CLCuV-tolerant varieties recommended locally",
+    "Sow at recommended time",
+    "Avoid planting near infected fields and remove weeds"
+   ]
+  },
+  {
+   "crop": "mango",
+   "aliases": [
+    "anthracnose"
+   ],
+   "name": "Anthracnose",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Colletotrichum gloeosporioides",
+   "symptoms": "Dark brown to black irregular spots on leaves, blossom blight and black sunken spots on fruit.",
+   "treatment": [
+    "Spray copper oxychloride, mancozeb or carbendazim at flowering and fruit set as per label",
+    "Prune and burn infected twigs and leaves",
+    "Post-harvest hot-water treatment of fruit"
+   ],
+   "prevention": [
+    "Prune for open canopy",
+    "Collect and destroy fallen leaves and fruit",
+    "Avoid overhead irrigation"
+   ]
+  },
+  {
+   "crop": "mango",
+   "aliases": [
+    "bacterial_canker"
+   ],
+   "name": "Bacterial Canker",
+   "type": "Bacterial",
+   "severity": "High",
+   "cause": "Bacterium Xanthomonas campestris pv. mangiferaeindicae",
+   "symptoms": "Small water-soaked angular spots that become raised black cankers with yellow halos; fruit cracks.",
+   "treatment": [
+    "Spray copper oxychloride (streptocycline where permitted) at regular intervals",
+    "Prune and destroy infected twigs",
+    "Disinfect pruning tools"
+   ],
+   "prevention": [
+    "Use healthy planting material",
+    "Windbreaks to reduce wounds",
+    "Avoid injury to fruit and leaves"
+   ]
+  },
+  {
+   "crop": "mango",
+   "aliases": [
+    "cutting_weevil"
+   ],
+   "name": "Cutting Weevil",
+   "type": "Pest",
+   "severity": "Medium",
+   "cause": "Weevil Deporaus marginatus",
+   "symptoms": "Tender young leaves cut neatly near the base and found lying on the ground.",
+   "treatment": [
+    "Collect and destroy fallen cut leaves (they contain eggs)",
+    "Spray a labelled insecticide on new flush when damage is heavy",
+    "Plough soil around trees to expose pupae"
+   ],
+   "prevention": [
+    "Monitor new flushes regularly",
+    "Keep orchard floor clean",
+    "Encourage natural enemies"
+   ]
+  },
+  {
+   "crop": "mango",
+   "aliases": [
+    "die_back",
+    "dieback"
+   ],
+   "name": "Die Back",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Lasiodiplodia theobromae",
+   "symptoms": "Drying of twigs from the tip downwards, leaves turn brown and fall; gum oozes from branches.",
+   "treatment": [
+    "Prune infected twigs 5–8 cm below the dead part and burn them",
+    "Spray copper oxychloride after pruning",
+    "Paint cut ends with Bordeaux paste"
+   ],
+   "prevention": [
+    "Avoid wounds and stress",
+    "Balanced nutrition and irrigation",
+    "Regular orchard sanitation"
+   ]
+  },
+  {
+   "crop": "mango",
+   "aliases": [
+    "gall_midge"
+   ],
+   "name": "Gall Midge",
+   "type": "Pest",
+   "severity": "Medium",
+   "cause": "Midge Procontarinia spp.",
+   "symptoms": "Small raised wart-like galls on leaves, distorted leaves and damaged flowers.",
+   "treatment": [
+    "Spray a labelled systemic insecticide at bud burst / new flush",
+    "Remove and destroy affected leaves",
+    "Rake soil under trees to destroy pupae"
+   ],
+   "prevention": [
+    "Monitor flushes",
+    "Orchard sanitation",
+    "Encourage natural enemies"
+   ]
+  },
+  {
+   "crop": "mango",
+   "aliases": [
+    "powdery_mildew"
+   ],
+   "name": "Powdery Mildew",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Oidium mangiferae",
+   "symptoms": "White powdery growth on young leaves, flowers and small fruit; flowers and fruit drop.",
+   "treatment": [
+    "Spray wettable sulphur or a triazole (e.g. hexaconazole) at panicle emergence, repeat as per label",
+    "Remove infected panicles",
+    "Avoid spraying sulphur in very hot weather"
+   ],
+   "prevention": [
+    "Prune for air flow",
+    "Monitor during cool humid nights at flowering",
+    "Remove infected debris"
+   ]
+  },
+  {
+   "crop": "mango",
+   "aliases": [
+    "sooty_mould",
+    "sooty_mold"
+   ],
+   "name": "Sooty Mould",
+   "type": "Fungal",
+   "severity": "Low",
+   "cause": "Black fungi growing on honeydew from sap-sucking insects (hoppers, scales, mealybugs)",
+   "symptoms": "Black papery coating on leaf surfaces that reduces photosynthesis.",
+   "treatment": [
+    "Control the sap-sucking insects producing honeydew with a labelled insecticide",
+    "Spray starch solution (dries and peels off the mould) or wash leaves",
+    "Prune overcrowded branches"
+   ],
+   "prevention": [
+    "Monitor for hoppers, scales and mealybugs",
+    "Maintain open canopy",
+    "Encourage natural enemies"
+   ]
+  },
+  {
+   "crop": "onion",
+   "aliases": [
+    "iris_yellow_spot_virus",
+    "iris_yellow_virus"
+   ],
+   "name": "Iris Yellow Spot Virus",
+   "type": "Viral",
+   "severity": "High",
+   "cause": "Tospovirus spread by onion thrips (Thrips tabaci)",
+   "symptoms": "Straw-coloured, diamond-shaped lesions on leaves and seed stalks; leaves collapse and bulbs stay small.",
+   "treatment": [
+    "No cure: control thrips with labelled insecticides (e.g. spinosad) and rotate chemical groups",
+    "Remove infected volunteer onions",
+    "Keep plants well irrigated and fed"
+   ],
+   "prevention": [
+    "Rotate away from onion/garlic",
+    "Destroy cull piles and volunteers",
+    "Use tolerant varieties and clean transplants"
+   ]
+  },
+  {
+   "crop": "onion",
+   "aliases": [
+    "stemphylium_and_colletotrichum_leaf_blight",
+    "stemphylium_leaf_blight",
+    "stemphylium"
+   ],
+   "name": "Stemphylium / Colletotrichum Leaf Blight",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungi Stemphylium vesicarium and Colletotrichum spp.",
+   "symptoms": "Small yellow to tan water-soaked spots that elongate into brown lesions; leaf tips die back.",
+   "treatment": [
+    "Spray mancozeb, chlorothalonil, tebuconazole or azoxystrobin as per label",
+    "Remove infected leaves and crop residue",
+    "Avoid excess nitrogen"
+   ],
+   "prevention": [
+    "Crop rotation of 3 years",
+    "Good drainage and spacing",
+    "Avoid overhead irrigation"
+   ]
+  },
+  {
+   "crop": "onion",
+   "aliases": [
+    "purple_blotch"
+   ],
+   "name": "Purple Blotch",
+   "type": "Fungal",
+   "severity": "High",
+   "cause": "Fungus Alternaria porri",
+   "symptoms": "Small whitish sunken spots that become purple lesions with yellow margins; leaves collapse.",
+   "treatment": [
+    "Spray mancozeb, chlorothalonil or a triazole fungicide after rain",
+    "Remove infected leaves",
+    "Repeat at label interval"
+   ],
+   "prevention": [
+    "Crop rotation",
+    "Balanced fertilisation",
+    "Avoid dense planting"
+   ]
+  },
+  {
+   "crop": "chilli",
+   "aliases": [
+    "cercospora_leaf_spot",
+    "cercospora"
+   ],
+   "name": "Cercospora Leaf Spot",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Cercospora capsici",
+   "symptoms": "Circular brown spots with light grey centres ('frog-eye'), yellowing and early leaf drop.",
+   "treatment": [
+    "Spray mancozeb, chlorothalonil or copper oxychloride at first symptoms",
+    "Remove infected leaves",
+    "Repeat at label interval"
+   ],
+   "prevention": [
+    "Use disease-free seed",
+    "Crop rotation",
+    "Avoid overhead irrigation"
+   ]
+  },
+  {
+   "crop": "chilli",
+   "aliases": [
+    "mites_and_thrips",
+    "mites_and_trips",
+    "mites",
+    "thrips"
+   ],
+   "name": "Mites & Thrips",
+   "type": "Pest",
+   "severity": "High",
+   "cause": "Yellow/broad mites and thrips (Scirtothrips dorsalis)",
+   "symptoms": "Leaves curl downward (mites) or upward (thrips), become small, leathery and bronzed; 'murda' complex.",
+   "treatment": [
+    "Spray a labelled acaricide (e.g. abamectin, spiromesifen) for mites and spinosad/fipronil for thrips",
+    "Spray on leaf undersides and growing tips",
+    "Rotate chemical groups"
+   ],
+   "prevention": [
+    "Use blue/yellow sticky traps",
+    "Remove infested plants and weeds",
+    "Avoid water stress"
+   ]
+  },
+  {
+   "crop": "chilli",
+   "aliases": [
+    "nutritional_deficiency",
+    "nutritional",
+    "nutrient_deficiency"
+   ],
+   "name": "Nutritional Deficiency",
+   "type": "Nutritional",
+   "severity": "Low",
+   "cause": "Lack of nutrients (commonly N, Mg, Fe, Zn, K)",
+   "symptoms": "General yellowing, interveinal chlorosis or purplish/brown leaf edges without fungal spots.",
+   "treatment": [
+    "Get a soil test to identify the missing nutrient",
+    "Apply balanced NPK and a micronutrient spray (Zn, Fe, Mg) as recommended",
+    "Add well-rotted compost/organic matter"
+   ],
+   "prevention": [
+    "Regular soil testing",
+    "Balanced fertiliser schedule",
+    "Maintain proper soil pH and drainage"
+   ]
+  },
+  {
+   "crop": "chilli",
+   "aliases": [
+    "powdery_mildew"
+   ],
+   "name": "Powdery Mildew",
+   "type": "Fungal",
+   "severity": "Medium",
+   "cause": "Fungus Leveillula taurica",
+   "symptoms": "Yellow patches on upper leaf surface with white powdery growth underneath; leaf drop.",
+   "treatment": [
+    "Spray wettable sulphur or a triazole fungicide (e.g. hexaconazole) as per label",
+    "Remove infected leaves",
+    "Repeat at label interval"
+   ],
+   "prevention": [
+    "Grow tolerant varieties",
+    "Proper spacing for air flow",
+    "Avoid excess nitrogen"
+   ]
+  },
+  {
+   "crop": "chilli",
+   "aliases": [
+    "leaf_curl",
+    "curl_virus"
+   ],
+   "name": "Leaf Curl Virus",
+   "type": "Viral",
+   "severity": "High",
+   "cause": "Begomovirus spread by whitefly",
+   "symptoms": "Leaves curl, crinkle and become small; plants are stunted with few fruits.",
+   "treatment": [
+    "No cure: uproot and destroy infected plants",
+    "Control whitefly with labelled insecticides and sticky traps",
+    "Remove weed hosts"
+   ],
+   "prevention": [
+    "Raise seedlings under insect net",
+    "Use tolerant varieties",
+    "Avoid planting near infected crops"
+   ]
+  }
+ ],
+ "healthy_template": {
+  "type": "Healthy",
+  "severity": "None",
+  "cause": "No disease detected",
+  "symptoms": "Leaf looks green and healthy with no visible spots, mould, curling or pest damage.",
+  "treatment": [
+   "No treatment needed"
+  ],
+  "prevention": [
+   "Keep monitoring the crop regularly (at least weekly)",
+   "Balanced fertilisation and proper irrigation",
+   "Remove weeds and keep the field clean",
+   "Use certified seed and resistant varieties"
+  ]
+ }
+}

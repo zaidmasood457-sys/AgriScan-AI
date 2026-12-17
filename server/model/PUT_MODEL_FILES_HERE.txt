@@ -1,0 +1,1 @@
+Colab se download ki hui 'plant_disease_model.keras' aur 'class_names.json' yahan rakhein.
