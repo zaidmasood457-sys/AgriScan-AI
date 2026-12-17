@@ -60,7 +60,7 @@ The training notebook merges these datasets into a single format (`Crop___Diseas
 ```
 PlantDiseaseProject/
 ├── esp32cam_firmware/
-│   └── esp32cam_firmware.ino      ESP32-CAM firmware
+│   └── esp32cam_firmware.ino             ESP32-CAM firmware
 ├── training/
 │   └── Plant_Disease_Training_v2.ipynb   Google Colab training notebook
 ├── server/
@@ -133,7 +133,10 @@ Do not commit real WiFi credentials or API keys to a public repository. Keep a l
 | Live Monitor | KPI cards, latest diagnosis with top-3 predictions and recommended actions, manual capture, auto-capture, photo upload, recent scans |
 | Scan History | Search, filters by crop, status, and date, and detailed scan views with PDF download |
 | Analytics | 14-day trend, healthy vs. diseased counts, crop-wise charts, most common diseases, average confidence, and AI speed |
-| Disease Library | 66 disease entries with
+| Disease Library | 66 disease entries with symptoms, causes, treatment, and prevention, filterable by crop |
+| Reports | Generate PDF reports by date, crop, and status |
+| Devices & Settings | ESP32 status, WiFi signal, IP address, server settings, and Telegram configuration |
+
 ## Deployment
 
 AgriScan AI is deployed on an AWS EC2 virtual server, running in a Docker container with automatic HTTPS.
@@ -314,3 +317,55 @@ To save credits, stop the instance from the AWS EC2 console when it is not neede
 | Caddy shows "Unexpected '}'" in its logs | The Caddyfile has a syntax error. Rewrite it with the multi-line format shown in Step 7 |
 | ESP32 shows connection refused | Check that `SERVER_URL` uses `https://` and the correct domain, and that the container is running |
 | Website does not open after restart | The public IP may have changed. Update the DuckDNS record |
+
+## Security
+
+- **DEVICE_API_KEY:** Only devices that send the matching key in the `X-API-Key` header can upload photos. Set this environment variable on the server when the server is publicly reachable.
+- **ADMIN_PASSWORD:** Required to delete or clear scan history.
+- **Upload limit:** Uploads larger than 8 MB are rejected.
+
+Example for Windows Command Prompt:
+
+```bat
+set DEVICE_API_KEY=your-secret-key
+set ADMIN_PASSWORD=your-admin-password
+python app.py
+```
+
+## Telegram Alerts (Optional)
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) and copy the token it gives you.
+2. Send any message to your new bot so it can detect your chat.
+3. Open the dashboard, go to Devices & Settings, paste the token, and press **Detect** to find your chat ID.
+4. Press **Save**, then **Send test message** to confirm.
+
+The bot token is stored in `server/settings.json`, which is excluded from version control. Never share the token publicly.
+
+## Accuracy and Limitations
+
+- The training datasets are mostly lab and field photos. Images from the ESP32-CAM may differ in lighting, focus, and framing, so real-world accuracy can be lower than the validation accuracy.
+- Some crops, such as onion and chilli, have fewer training images, so their accuracy may be lower.
+- Predictions below 60% confidence are reported as **UNCERTAIN**, and the dashboard asks for a new photo.
+- Treatment information is general. Consult a local agriculture officer before applying any chemical treatment.
+
+## Best Results
+
+- Photograph one leaf at a time, about 10 to 20 cm from the camera, filling most of the frame.
+- Use a plain background such as white or grey paper, with good lighting.
+- Avoid photos of whole plants, many leaves, or blurry images.
+
+## Dataset Licenses
+
+Some datasets are released under non-commercial licenses (CC BY-NC, CC BY-NC 4.0). This project is for academic and research use only and must not be used in a commercial product.
+
+## Future Work
+
+- Fine-tuning on photos taken with the ESP32-CAM.
+- Urdu language interface.
+- SMS and WhatsApp alerts.
+- Soil sensor integration.
+- Edge inference with TinyML.
+
+## Author
+
+Zaid Masood
